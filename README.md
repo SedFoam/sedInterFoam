@@ -1,10 +1,10 @@
 sedInterFoam
 =======
 
-[![Release](https://img.shields.io/badge/release-2412-blue.svg)](http://github.com/SedFoam/sedInterFoam)
-[![OpenFOAM v24xx](https://img.shields.io/badge/OpenFOAM-v24xx-brightgreen.svg)](https://openfoam.com/)
+[![Release](https://img.shields.io/badge/release-2606-blue.svg)](http://github.com/SedFoam/sedInterFoam)
+[![OpenFOAM v2606](https://img.shields.io/badge/OpenFOAM-v2606-brightgreen.svg)](https://openfoam.com/)
 
-This repository provides the sedInterFoam solver (for ESI 2412 openfoam version)
+This repository provides the sedInterFoam solver (for ESI 2606 openfoam version)
 
 Status
 ------

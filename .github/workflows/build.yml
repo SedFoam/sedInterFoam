@@ -1,9 +1,9 @@
 name: build_and_test
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'develop']
   pull_request:
-    branches: ['main']
+    branches: ['main', 'develop']
 # Warning : schedule is only for default branch
 #  schedule:
 #    - cron: '0 3 * * 1'
@@ -14,7 +14,9 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
-    container: opencfd/openfoam-dev:2412
+    # NOTE: no opencfd/openfoam-dev:2606 image is published yet (latest = 2512);
+    # sedInterFoam targets OpenFOAM v2606, CI builds on the latest dev image.
+    container: opencfd/openfoam-dev:2512
     steps:
       - name: install waves2foam
         run: |
@@ -41,7 +43,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     container: 
-      image: opencfd/openfoam-dev:2412
+      image: opencfd/openfoam-dev:2512
     needs: [build, checkstyle, checkpep8]
     defaults:
       run:
