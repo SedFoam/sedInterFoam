@@ -1,0 +1,13 @@
+#!/bin/bash
+#------------------------------------------------------------------------------
+cd "${0%/*}" || exit 1
+
+# Remove the mesh
+foamCleanPolyMesh
+
+# Remove time folders and parallel decomposition
+foamListTimes -rm -time 0: -withZero
+rm -rf processor*
+
+# Remove logs and post-processing output
+rm -rf gradPOSC.txt log log.* postProcessing dynamicCode

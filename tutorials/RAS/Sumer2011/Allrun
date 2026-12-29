@@ -1,0 +1,40 @@
+#!/bin/bash
+#------------------------------------------------------------------------------
+# Tutorial requiring external tools:
+#   - swak4Foam  (funkySetFields)
+#   - waves2Foam (setWaveField, waveProperties)
+#
+# The mesh is large (1e6 cells) and the run is long, so this case is NOT part
+# of the CI matrix (see tutorials/README.md). It is meant to be run manually,
+# preferably in parallel after decomposePar.
+#------------------------------------------------------------------------------
+cd "${0%/*}" || exit 1
+
+. "$WM_PROJECT_DIR/bin/tools/RunFunctions"
+
+set -e
+
+runApplication blockMesh
+
+# Initial time directory
+rm -rf 0
+cp -r 0_org 0
+
+runApplication funkySetFields -time 0
+runApplication setWaveField
+
+# waves2Foam writes alpha.water and U: rename them to the fields used by
+# sedInterFoam
+mv 0/alpha.water 0/gamma
+mv 0/U 0/U.fluid
+
+# Solve. The meshes of these cases are large, so ./Allrun -parallel is
+# recommended (number of subdomains from system/decomposeParDict).
+if [ "$1" = "-parallel" ]
+then
+    runApplication decomposePar
+    runParallel sedInterFoam
+    runApplication reconstructPar
+else
+    runApplication sedInterFoam
+fi
