@@ -65,11 +65,13 @@ jobs:
           python3 -m venv /home/sudofoam/pyenv &&
           source /home/sudofoam/pyenv/bin/activate &&
           pip3 install "fluidfoam@git+https://github.com/fluiddyn/fluidfoam"
+      # upload-artifact v4 keeps the root folder (OpenFOAM) of the uploaded
+      # directory inside the artifact; download it into $HOME so it lands at
+      # $HOME/OpenFOAM/<user>-v2512/... as expected by $FOAM_USER_APPBIN.
       - uses: actions/download-artifact@v4.1.8
         with:
           name: sedinterfoam-binary
-          path: |
-            /github/home/OpenFOAM
+          path: /github/home
       - name: make artifact executable
         run: |
           chmod -R a+rwX /github/home/OpenFOAM
@@ -95,11 +97,20 @@ jobs:
           ! grep -qE 'FOAM FATAL|Segmentation fault|sigFpe' log.sedInterFoam
           ! grep -qiE '\b(nan|inf)\b' log.sedInterFoam
           echo "OK: reached End at t=$endTime"
+      # Artifact names cannot contain '/', and the expression language has no
+      # replace() function: sanitize the case name in the shell and pass it to
+      # the upload step through an output.
+      - name: artifact name
+        id: artifact
+        if: always()
+        run: echo "name=log-${CASE//\//-}" >> "$GITHUB_OUTPUT"
+        env:
+          CASE: ${{ matrix.case }}
       - name: upload ${{ matrix.case }} log
         if: always()
         uses: actions/upload-artifact@v4.4.3
         with:
-          name: log-${{ replace(matrix.case, '/', '-') }}
+          name: ${{ steps.artifact.outputs.name }}
           path: tutorials/${{ matrix.case }}/log.*
           if-no-files-found: ignore
 
