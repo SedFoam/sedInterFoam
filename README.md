@@ -13,8 +13,8 @@ The solver is in development; pull requests are encouraged.
 
 ## Prerequisites
 
-- OpenFOAM (ESI) **v2606** (tested locally; the CI builds with the latest
-  `opencfd/openfoam-dev` image).
+- OpenFOAM (ESI) **v2606** (the CI builds with the `opencfd/openfoam-dev:2512`
+  image).
 - **waves2Foam** built and its `bin/bashrc` sourced. waves2Foam is **optional**
   at compile time: if its environment is not sourced, the solver builds and
   runs without the wave generation / relaxation zone features (see
@@ -35,7 +35,7 @@ cd /tmp/waves2foam && ./Allwmake && cd -
 # 2. Build sedInterFoam
 source /tmp/waves2foam/bin/bashrc           # optional, see below
 cd $WM_PROJECT_USER_DIR
-git clone --recurse-submodules https://github.com/CyrilleBonamy/sedInterFoam.git sedInterFoam
+git clone --recurse-submodules https://github.com/SedFoam/sedInterFoam.git sedInterFoam
 cd sedInterFoam
 ./Allwclean
 ./Allwmake
@@ -50,10 +50,11 @@ build order. See `docs/CHANGELOG.md` for the revision history.
 
 | Case | Physics | External tools | In CI |
 |------|---------|----------------|-------|
-| `laminar/damBreak` | 2D dam break over a sediment bed | — | **yes** |
+| `laminar/damBreak` | 2D air-water dam break (no sediment) | — | **yes** |
 | `laminar/1DBedLoad` | 1D bed load, laminar | — | **yes** |
 | `laminar/1DSedim` | 1D sedimentation column | — | **yes** |
 | `RAS/1DSheetFlow` | 1D sheet flow, RANS | — | **yes** |
+| `RAS/Grilli2017` | submarine landslide and wave (1D, then 2D) | — | no |
 | `RAS/Sumer2011` | 2D sheet flow, RANS, waves | swak4Foam, waves2Foam | no |
 | `LES/Sumer2011` | 3D sheet flow, LES, waves | swak4Foam, waves2Foam | no |
 | `RAS/Dohmen-Janssen2002` | 2D oscillatory sheet flow, RANS | swak4Foam, waves2Foam | no |

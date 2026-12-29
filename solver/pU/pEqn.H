@@ -218,7 +218,7 @@ License
             );
 
             p_rghEqn.setReference(pRefCell, getRefCellValue(p_rgh, pRefCell));
-            // Lot D (D7): keep the explicit solver selection. The no-argument
+            // Keep the explicit solver selection. The no-argument
             // p_rghEqn.solve() present in newer versions would use the default
             // "p_rgh" dictionary and ignore "p_rghFinal" (relTol 0, selected
             // on the final PIMPLE inner iteration), which changes the results:

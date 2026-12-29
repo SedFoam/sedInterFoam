@@ -8,10 +8,11 @@ solver crash is reported by a non-zero exit code — this is what the CI uses.
 
 | Case | Physics | External tools | In CI | Short run |
 |------|---------|----------------|-------|-----------|
-| `laminar/damBreak` | 2D dam break over a sediment bed | — | **yes** | `system/controlDict_CI` |
+| `laminar/damBreak` | 2D air-water dam break (no sediment) | — | **yes** | `system/controlDict_CI` |
 | `laminar/1DBedLoad` | 1D bed load, laminar | — | **yes** | `system/controlDict_CI` |
 | `laminar/1DSedim` | 1D sedimentation column | — | **yes** | `system/controlDict_CI` |
 | `RAS/1DSheetFlow` | 1D sheet flow, RANS | — | **yes** | `system/controlDict_CI` |
+| `RAS/Grilli2017` | submarine landslide and wave (1D, then 2D), see its README | — | no | — |
 | `RAS/Sumer2011` | 2D sheet flow, RANS, waves | swak4Foam, waves2Foam | no | — |
 | `LES/Sumer2011` | 3D sheet flow, LES, waves | swak4Foam, waves2Foam | no | — |
 | `RAS/Dohmen-Janssen2002` | 2D oscillatory sheet flow, RANS | swak4Foam, waves2Foam | no | — |

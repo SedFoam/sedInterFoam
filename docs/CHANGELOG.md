@@ -2,7 +2,31 @@
 
 Revision history of the sedInterFoam solver and repository.
 
-## 2026 — Lot D: technical debt, build, documentation
+## v2606
+
+### Solver
+
+- **Missing term in the momentum equation of the sand.** With
+  `p = p_rgh + rhof*gh`, the pressure force of both phases contains
+  `-gh*grad(rhof)`. The term was only in the fluid; it is now also in
+  `phiDrags` (`pU/pEqn.H`). It is zero away from the water/air interface.
+  Without it, the sand was lifted at the water table.
+- **Added mass**: the factor of the fluid is now consistent with the one of the
+  sand (`1 + Cvm*rhos*alphas/rhof`), and `DDtU` is updated at every PIMPLE
+  iteration when `Cvm` is not zero.
+- **`alphafSmall`** (`transportProperties`, default 1e-6) protects the divisions
+  by `alphaf`.
+- **`alphasPlasticMin` and `alphasPlasticMax`** (`granularRheologyProperties`,
+  defaults 0.41 and 0.62) bound the plastic volume fraction of the dilatancy
+  model. The bounds were 0.48 and 0.585 in v2412.
+- **`packingLimiterDelta`** (default 5e-3): width of the band below `alphasMax`
+  used by the packing limiter, which is also about 20 times faster.
+- Unsupported settings now stop the solver instead of printing a warning: kinetic
+  theory with granular rheology, negative `SUS` or `Cvm`, `alphasSmall` or
+  `alphafSmall` not positive, `alphasMax >= 1`.
+- The face-centred variant (`solver/pUf`, switch `faceMomentum`) is removed.
+
+### Build, tests, tutorials
 
 - **waves2Foam made optional at compile time.** The wave-generation and
   relaxation zone code (`readWaveProperties.H`, `relaxationZone`, the `waves`
@@ -27,7 +51,7 @@ Revision history of the sedInterFoam solver and repository.
   documented, for bit-for-bit reproducibility (all 4 CI cases validated).
 - **`tutorials/Py/runAlltutorials.py` rewritten**: `subprocess.run(..., cwd=)`
   instead of cumulative `os.chdir`, actions `run`/`check`/`clean`, caseList
-  covering all 7 tutorials, and the same assertions as the CI test job.
+  covering 7 tutorials, and the same assertions as the CI test job.
 - `.gitignore` added for OpenFOAM build and run artefacts; committed
   `__pycache__/*.pyc` files removed.
 - `TurbulenceModels/Allwmake`: dead `wallFunctions` block removed.
