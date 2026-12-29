@@ -41,8 +41,9 @@ if (granularRheology.dilatancy())
     phi_pl_Eqn.relax();
     phi_pl_Eqn.solve();
 
-    alphasPlastic.max(0.41);
-    alphasPlastic.min(0.62);
+    // bounds read in granularRheologyProperties
+    alphasPlastic.max(granularRheology.alphasPlasticMin());
+    alphasPlastic.min(granularRheology.alphasPlasticMax());
 }
 else
 {

@@ -74,7 +74,6 @@ PIMPLE
 
     pRefCell        0;
     pRefValue       0;
-    faceMomentum    false;
 
 }
 

@@ -131,6 +131,10 @@ class granularRheologyModel
     //- Minimum relaxation timescale
     const dimensionedScalar tau_inv_min_;
 
+    //- Bounds of the plastic volume fraction (dilatancy model)
+    const dimensionedScalar alphasPlasticMin_;
+    const dimensionedScalar alphasPlasticMax_;
+
     //- The friction coefficient
     volScalarField muI_;
 
@@ -220,6 +224,14 @@ public:
     const dimensionedScalar& alphasMaxG() const
     {
         return alphasMaxG_;
+    }
+    const dimensionedScalar& alphasPlasticMin() const
+    {
+        return alphasPlasticMin_;
+    }
+    const dimensionedScalar& alphasPlasticMax() const
+    {
+        return alphasPlasticMax_;
     }
     const volScalarField& p_p_total() const
     {

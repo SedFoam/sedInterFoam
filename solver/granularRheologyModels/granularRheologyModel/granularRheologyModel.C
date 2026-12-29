@@ -209,6 +209,26 @@ Foam::granularRheologyModel::granularRheologyModel
                           1e-12)
         )
     ),
+    alphasPlasticMin_
+    (
+        granularRheologyProperties_.getOrDefault
+        (
+            "alphasPlasticMin",
+            dimensionedScalar("alphasPlasticMin",
+                          dimensionSet(0, 0, 0, 0, 0, 0, 0),
+                          0.41)
+        )
+    ),
+    alphasPlasticMax_
+    (
+        granularRheologyProperties_.getOrDefault
+        (
+            "alphasPlasticMax",
+            dimensionedScalar("alphasPlasticMax",
+                          dimensionSet(0, 0, 0, 0, 0, 0, 0),
+                          0.62)
+        )
+    ),
     muI_
     (
         IOobject
