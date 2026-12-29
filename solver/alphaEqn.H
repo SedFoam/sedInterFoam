@@ -53,6 +53,7 @@ License
         alphas.min(alphasMax);
         alphas.max(0);
         alphaf = min(max(1.0-alphas, scalar(0)), scalar(1.0));
+        alphafStab = max(alphaf, alphafSmall);
         alphaw = alphaf*gamma;
         voidFrac = 1.0 - gamma;
         alphag = min(max(1.0 - alphaw - alphas, scalar(0)), scalar(1.0));
@@ -79,9 +80,9 @@ License
             + phif*rhog
             + fvc::flux(-phir, gamma*alphas, gammarScheme)*(rhow-rhog);*/
 
-        muf = (alphaw*rhow*nuw + alphag*rhog*nug)/alphaf;
-        nuf = (alphaw*nuw + alphag*nug)/alphaf;
-        rhof = (alphaw*rhow + alphag*rhog)/alphaf;
+        muf = (alphaw*rhow*nuw + alphag*rhog*nug)/alphafStab;
+        nuf = (alphaw*nuw + alphag*nug)/alphafStab;
+        rhof = (alphaw*rhow + alphag*rhog)/alphafStab;
         rho = (alphaw*rhow + alphag*rhog + alphas*rhos);
     }
 }

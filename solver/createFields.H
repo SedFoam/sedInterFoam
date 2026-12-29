@@ -230,6 +230,31 @@ volScalarField alphaf
 
 //alphaf = 1.0 - alphas;
 
+dimensionedScalar alphafSmall
+(
+    dimensionedScalar::getOrDefault
+    (
+        "alphafSmall",
+        transportProperties,
+        dimless,
+        1e-6
+    )
+);
+
+// Fluid fraction bounded away from zero to avoid division by zero
+volScalarField alphafStab
+(
+    IOobject
+    (
+        "alphafStab",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    max(alphaf, alphafSmall)
+);
+
 volScalarField gamma
 (
     IOobject
@@ -297,7 +322,7 @@ volScalarField rhof
          IOobject::NO_READ,
          IOobject::NO_WRITE
     ),
-    (alphag*rhog + alphaw*rhow)/alphaf
+    (alphag*rhog + alphaw*rhow)/alphafStab
 );
 
 // Need to store rho for ddt(rho, U)
@@ -338,7 +363,7 @@ volScalarField nuf
          IOobject::NO_READ,
          IOobject::NO_WRITE
     ),
-    muf/(rhof*alphaf)
+    muf/(rhof*alphafStab)
 );
 
 // Reading ForceProperties

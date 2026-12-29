@@ -17,7 +17,6 @@ FoamFile
 defaultFieldValues
 (
     volScalarFieldValue gamma 0
-    volScalarFieldValue alpha.water 0
     volScalarFieldValue alpha.solid 0
 );
 

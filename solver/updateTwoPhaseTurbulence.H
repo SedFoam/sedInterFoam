@@ -40,11 +40,11 @@ if (not SUSaniso)
 ESD1 = (K/rhof)*(fvc::grad(alphas)) & Urh;
 
 // stratification
-ESD4 = -(SUS/alphaf)*(rhos/rhof-1.0)*gravity & fvc::grad(alphas);
+ESD4 = -(SUS/alphafStab)*(rhos/rhof-1.0)*gravity & fvc::grad(alphas);
 ESD4 = ESD4 + KE1*ESD1;
 
 // the following term is implemented in epsilon equation.
-ESD5 = -(SUS/alphaf)*(rhos/rhof-1.0)*gravity & fvc::grad(alphas);
+ESD5 = -(SUS/alphafStab)*(rhos/rhof-1.0)*gravity & fvc::grad(alphas);
 }
 else
 {
@@ -54,12 +54,12 @@ ESD1 = SUS*(K/rhof)*(SUS_I*iso-SUS_A*aniso)&(fvc::grad(alphas))
           & Urh;
 
 // stratification
-ESD4 = - SUS/alphaf*(rhos/rhof-1.0)*gravity
+ESD4 = - SUS/alphafStab*(rhos/rhof-1.0)*gravity
             & fvc::grad(alphas);
 ESD4 = ESD4 + KE1*ESD1;
 
 // the following term is implemented in epsilon equation.
-ESD5 = - SUS/alphaf*(rhos/rhof-1.0)*gravity
+ESD5 = - SUS/alphafStab*(rhos/rhof-1.0)*gravity
             & fvc::grad(alphas);
 }
 // if ESD5 > 0, then it should be implemented, else, no

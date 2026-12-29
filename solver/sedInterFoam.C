@@ -93,42 +93,66 @@ int main(int argc, char *argv[])
     #include "createFavreAveraging.H"
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-    // Test on SUSlocal
+    // Validate user parameters
     //
+    if (alphasSmall.value() <= 0)
+    {
+        FatalErrorInFunction
+            << "alphasSmall must be strictly positive, got "
+            << alphasSmall.value() << exit(FatalError);
+    }
+
+    if (alphafSmall.value() <= 0)
+    {
+        FatalErrorInFunction
+            << "alphafSmall must be strictly positive, got "
+            << alphafSmall.value() << exit(FatalError);
+    }
+
+    if (alphasMax.value() >= 1)
+    {
+        FatalErrorInFunction
+            << "alphasMax must be lower than 1, got " << alphasMax.value()
+            << exit(FatalError);
+    }
+
+    if (Cvm.value() < 0)
+    {
+        FatalErrorInFunction
+            << "The added mass coefficient Cvm must be non-negative, got "
+            << Cvm.value() << exit(FatalError);
+    }
+
+    // Test on SUSlocal
     if (SUSlocal)
     {
         Info<< "\nLocal Schmidt number activated" << endl;
     }
     else
     {
-       if (max(SUS).value() == 0)
-       {
-           Info<< "Turbulence suspension term is neglected" << endl;
-       }
-       else if (max(SUS).value() > 0)
-       {
-           Info<< "Turbulence suspension term is included" << endl;
-       }
-       else
-       {
-           Info<< "Turbulence suspension coefficient SUS can't be negative"
-               << endl;
-       }
+        if (min(SUS).value() < 0)
+        {
+            FatalErrorInFunction
+                << "Turbulence suspension coefficient SUS can't be negative,"
+                << " min(SUS) = " << min(SUS).value() << exit(FatalError);
+        }
+        else if (max(SUS).value() == 0)
+        {
+            Info<< "Turbulence suspension term is neglected" << endl;
+        }
+        else
+        {
+            Info<< "Turbulence suspension term is included" << endl;
+        }
     }
+
     // Test on granular stress model
     if (kineticTheory.on() && granularRheology.on())
     {
-        Info<< "\nKinetic theory and granular rheology are set on." << endl;
-        Info<< " This option is not supported!" << endl;
+        FatalErrorInFunction
+            << "Kinetic theory and granular rheology are both set on."
+            << nl << "This combination is not supported." << exit(FatalError);
     }
-
-    // stress formulation
-    Switch faceMomentum
-    (
-        pimple.dict().lookupOrDefault<Switch>("faceMomentum", false)
-    );
-    Info<< "Choice for faceMomentum : "<<faceMomentum
-        << endl;
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     Info<< "\nStarting time loop\n" << endl;
@@ -168,22 +192,17 @@ int main(int argc, char *argv[])
 //             from Kinetic Theory of granular flows or mu(I) rheology
             #include "callGranularStress.H"
 
+//          Compute the phase accelerations for the added mass force
+            if (Cvm.value() != 0)
+            {
+                #include "DDtU.H"
+            }
+
 //          Assemble the momentum balance equations for both phases a and b
 //          And assemble and solve the pressure poisson equation
 //             and apply the velocity correction step for both phases a and b
-            if (faceMomentum)
-            {
-                #include "pU/UEqns.H"
-                #include "pU/pEqn.H"
-            }
-            else
-            {
-                #include "pU/UEqns.H"
-                #include "pU/pEqn.H"
-            }
-
-//          Compute the phase accelerations for added mass force
-            //#include "DDtU.H"
+            #include "pU/UEqns.H"
+            #include "pU/pEqn.H"
 
             if (pimple.turbCorr())
             {

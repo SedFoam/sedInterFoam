@@ -52,7 +52,7 @@ License
     (
         fvc::interpolate
         (
-            scalar(1.0)/alphaf,
+            scalar(1.0)/alphafStab,
             "interpolate(oneoveralphaf)"
         )
     );

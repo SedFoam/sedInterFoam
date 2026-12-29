@@ -172,7 +172,7 @@ volScalarField ESD4
         IOobject::NO_READ,
         IOobject::NO_WRITE
     ),
-    (-(SUS/alphaf)*(rhos/rhof-1.0)*gravity & fvc::grad(alphas)) + KE1*ESD1
+    (-(SUS/alphafStab)*(rhos/rhof-1.0)*gravity & fvc::grad(alphas)) + KE1*ESD1
 );
 
 volScalarField ESD5
@@ -187,7 +187,7 @@ volScalarField ESD5
     ),
     max
     (
-        -(SUS/alphaf)*(rhos/rhof-1.0)*gravity & fvc::grad(alphas),
+        -(SUS/alphafStab)*(rhos/rhof-1.0)*gravity & fvc::grad(alphas),
         scalar(0.0)*ESD1
     )
     + KE1*ESD1

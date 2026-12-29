@@ -195,6 +195,7 @@ License
         alphaf = min(max(1.0-alphas, scalar(0)), scalar(1.0));
         alphaw = alphaf;
         alphag = 0.0;
+        alphafStab = max(alphaf, alphafSmall);
     }
     // Construct the complete mass flux
     rhoPhi =
