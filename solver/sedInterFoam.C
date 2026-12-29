@@ -116,6 +116,13 @@ int main(int argc, char *argv[])
             << exit(FatalError);
     }
 
+    if (packingLimiterDelta.value() <= 0)
+    {
+        FatalErrorInFunction
+            << "packingLimiterDelta must be strictly positive, got "
+            << packingLimiterDelta.value() << exit(FatalError);
+    }
+
     if (Cvm.value() < 0)
     {
         FatalErrorInFunction
@@ -209,12 +216,12 @@ int main(int argc, char *argv[])
 //              Solve for turbulence models
                 #include "updateTwoPhaseTurbulence.H"
                 turbulencef->correct();
-                if (turbulencePropertiesf.get<word>("simulationType")=="LES")
+                if (LESf)
                 {
                     spherSigmaSGSf = turbulencef->spherSigmaSGS();
                 }
                 turbulences->correct();
-                if (turbulencePropertiess.get<word>("simulationType")=="LES")
+                if (LESs)
                 {
                     spherSigmaSGSs = turbulences->spherSigmaSGS();
                 }

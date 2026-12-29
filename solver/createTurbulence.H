@@ -110,6 +110,17 @@ IOdictionary turbulencePropertiesf
     )
 );
 
+// The type of simulation is constant during the run: read it once instead of
+// looking it up in the dictionaries at every time step
+const Switch LESs
+(
+    turbulencePropertiess.get<word>("simulationType") == "LES"
+);
+const Switch LESf
+(
+    turbulencePropertiesf.get<word>("simulationType") == "LES"
+);
+
 Info<< "Calculating field nuEffs\n" << endl;
 volScalarField nuEffs
 (

@@ -37,8 +37,7 @@ gradPOSC =
   + gradPAMP4*Foam::cos(initTheta4*pi/180.0 + 4.0*2.0*pi*runTime.value()/oscpT)
   + gradPAMP5*Foam::cos(initTheta5*pi/180.0 + 5.0*2.0*pi*runTime.value()/oscpT)
 );
-// Compute mixture density
-rho = alphas*rhos+alphaf*rhof;
+// The mixture density rho is updated in updateMixtureProperties.H
 if (SUSaniso)
 {
     suss = SUS*(K/rhos)*alphaf/(alphas+alphasSmall)*turbulencef->nut()

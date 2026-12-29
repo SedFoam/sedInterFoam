@@ -25,7 +25,6 @@ EXE_INC = \
     -IinterfacialModels/lnInclude \
     -IphaseModel/lnInclude \
     -IppModel/lnInclude \
-    -Iaveraging \
     -I$(WAVES_SRC)/waves2Foam/lnInclude \
     -I$(WAVES_SRC)/waves2FoamSampling1712/lnInclude \
     -I$(WAVES_GSL_INCLUDE) \

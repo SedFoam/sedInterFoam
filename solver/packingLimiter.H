@@ -23,33 +23,49 @@ if (packingLimiter)
     //since the particle pressure near the alphasMax is extremely large
     //we need to limit the particle concentration to alphasMax-smallnumber
     // Calculating exceeding volume fractions
-    volScalarField alphasEx(max(alphas - alphasMax+scalar(0.005), scalar(0)));
+    volScalarField alphasEx
+    (
+        max(alphas - alphasMax + packingLimiterDelta, scalar(0))
+    );
 
-    // Finding neighbouring cells of the whole domain
-    labelListList neighbour = mesh.cellCells();
-    scalarField cellVolumes(mesh.cellVolumes());
+    // The mesh connectivity does not evolve during the run, so the neighbour
+    // lists and the volume of the one-ring stencil of every cell (used as
+    // normalisation below) are computed only once and reused by every call of
+    // the limiter (up to 100 iterations per alpha corrector).
+    static labelListList neighbour;
+    static scalarField cellVolumes;
+    static scalarField oneRingVolumes;
+    static label cachedNCells(-1);
+
+    if (cachedNCells != mesh.nCells())
+    {
+        neighbour = mesh.cellCells();
+        cellVolumes = mesh.cellVolumes();
+
+        oneRingVolumes.setSize(cellVolumes.size());
+        forAll(neighbour, celli)
+        {
+            scalar sumVolume = 0.0;
+            forAll(neighbour[celli], cellj)
+            {
+                sumVolume += cellVolumes[neighbour[celli][cellj]];
+            }
+            oneRingVolumes[celli] = sumVolume;
+        }
+
+        cachedNCells = mesh.nCells();
+    }
 
     forAll(alphasEx, celli)
     {
-        // Finding the labels of the neighbouring cells
-        labelList neighbourCell = neighbour[celli];
-
-        // Initializing neighbouring cells contribution
+        // Volume-weighted excess of the neighbouring cells, normalised by the
+        // volume of their own one-ring stencil
         scalar neighboursEx = 0.0;
-
-        forAll(neighbourCell, cellj)
+        forAll(neighbour[celli], cellj)
         {
-            labelList neighboursNeighbour = neighbour[neighbourCell[cellj]];
-            scalar neighboursNeighbourCellVolumes = 0.0;
-
-            forAll(neighboursNeighbour, cellk)
-            {
-                neighboursNeighbourCellVolumes +=
-                    cellVolumes[neighboursNeighbour[cellk]];
-            }
+            const label nbr = neighbour[celli][cellj];
             neighboursEx +=
-                alphasEx[neighbourCell[cellj]]*cellVolumes[celli]
-               /neighboursNeighbourCellVolumes;
+                alphasEx[nbr]*cellVolumes[celli]/oneRingVolumes[nbr];
         }
         alphas[celli] += neighboursEx - alphasEx[celli];
     }

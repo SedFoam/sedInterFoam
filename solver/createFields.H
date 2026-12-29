@@ -117,6 +117,19 @@ dimensionedScalar eta1_
 );
 Switch packingLimiter(ppProperties.get<Switch>("packingLimiter"));
 
+// Width of the band below alphasMax over which the excess volume fraction is
+// redistributed by the packing limiter
+dimensionedScalar packingLimiterDelta
+(
+    dimensionedScalar::getOrDefault
+    (
+        "packingLimiterDelta",
+        ppProperties,
+        dimless,
+        5e-3
+    )
+);
+
 // Read transportProperties
 
 dimensionedScalar alphaDiffusion
@@ -204,13 +217,11 @@ const dimensionedScalar& nus = phases->nu();
 
 volVectorField& Uw = phasew->U();
 volScalarField& alphaw = phasew->alpha();
-surfaceScalarField& phiw = phasew->phi();
 const dimensionedScalar& rhow = phasew->rho();
 const dimensionedScalar& nuw = phasew->nu();
 
 volVectorField& Ug = phaseg->U();
 volScalarField& alphag = phaseg->alpha();
-surfaceScalarField& phig = phaseg->phi();
 const dimensionedScalar& rhog = phaseg->rho();
 const dimensionedScalar& nug = phaseg->nu();
 

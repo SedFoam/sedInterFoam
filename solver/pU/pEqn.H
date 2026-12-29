@@ -48,15 +48,6 @@ License
         )
     );
 
-    surfaceScalarField oneOverAlphaf
-    (
-        fvc::interpolate
-        (
-            scalar(1.0)/alphafStab,
-            "interpolate(oneoveralphaf)"
-        )
-    );
-
     // local Schmidt number
     if (SUSlocal)
     {

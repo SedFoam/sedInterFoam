@@ -53,10 +53,8 @@ License
         alphas.min(alphasMax);
         alphas.max(0);
         alphaf = min(max(1.0-alphas, scalar(0)), scalar(1.0));
-        alphafStab = max(alphaf, alphafSmall);
-        alphaw = alphaf*gamma;
+        #include "updateMixtureProperties.H"
         voidFrac = 1.0 - gamma;
-        alphag = min(max(1.0 - alphaw - alphas, scalar(0)), scalar(1.0));
 
         //alphaw += alphag*pos(alphas-alphag)*pos(alphaw-0.1)*pos(0.99-alphaw);
         //alphag *= (1-pos(alphas-alphag)*pos(alphaw-0.1)*pos(0.99-alphaw));
@@ -79,10 +77,5 @@ License
             gammaPhi*(rhow-rhog)
             + phif*rhog
             + fvc::flux(-phir, gamma*alphas, gammarScheme)*(rhow-rhog);*/
-
-        muf = (alphaw*rhow*nuw + alphag*rhog*nug)/alphafStab;
-        nuf = (alphaw*nuw + alphag*nug)/alphafStab;
-        rhof = (alphaw*rhow + alphag*rhog)/alphafStab;
-        rho = (alphaw*rhow + alphag*rhog + alphas*rhos);
     }
 }
