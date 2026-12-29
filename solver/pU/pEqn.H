@@ -97,6 +97,11 @@ License
            *(
                fvc::interpolate(rhos-rhof)*(gravity & mesh.Sf())
             )
+          // buoyancy at the water/air interface: with p = p_rgh + rhof*gh, the
+          // pressure force -grad(p) of both phases contains -gh*grad(rhof)
+          // (same term in phiDragf). Without it, the sand crossed by the water
+          // table is lifted by the jump of p_rgh.
+          - (ghf*fvc::snGrad(rhof))*rUsAf*mesh.magSf()
           // mean pressure gradient
           + rUsAf*(gradPOSC & mesh.Sf())
         );
