@@ -2,18 +2,17 @@
 cd "${0%/*}" || exit                            # Run from this directory
 #------------------------------------------------------------------------------
 
-# Newer openfoam.com provides 'wmake -version' -> API
+# Newer openfoam.com provides 'wmake -version' -> API number e.g. 2606.
+# The full number is exported as OF_VERSION and passed to the code as
+# -DOFVERSION (see Make/options). Note: the modern p_rghEqn::solve() branch
+# (OFVERSION >= 700, historically hard-coded in pU/pEqn.H) was found to diverge
+# bit-for-bit from the classic solve(mesh.solver(...)) call, so pU/pEqn.H now
+# always uses the classic selection; OFVERSION is kept for information only.
 foam_api=$(wmake -version 2>/dev/null)
 if [ -z "$foam_api" ]
 then
-   # Or get from the WM_PROJECT_VERSION
-   foam_api="${WM_PROJECT_VERSION}-00"
-   foam_api="$(echo "$foam_api" | sed -e 's/[v+]//g; s/\.x/-9/; s/[-.]/\n/g' | grep "[0-9]" | head -3 | tr -d '\n')"
-fi
-if [ "${#foam_api}" -gt 3 ]
-then
-    # Truncate to 3 characters
-    foam_api="$(echo "$foam_api" | head -c3)"
+   # Or get from the WM_PROJECT_VERSION (e.g. v2606 -> 2606)
+   foam_api="$(echo "$WM_PROJECT_VERSION" | tr -d 'v+' | grep -oE '[0-9]+' | head -1)"
 fi
 #------------------------------------------------------------------------------
 export OF_VERSION="$foam_api"

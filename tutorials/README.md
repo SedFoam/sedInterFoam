@@ -71,6 +71,10 @@ grep -q '^End$' log.sedInterFoam                        # normal termination
 
 - OpenFOAM ESI (tested with v2606, CI builds with the latest `openfoam-dev`
   image).
-- `waves2Foam` built and its `bin/bashrc` sourced: the solver links against
-  `libwaves2Foam` (all cases, the waveProperties are read at start-up).
+- waves2Foam: **optional** at build time. When its `bin/bashrc` is sourced the
+  solver is compiled with `-DWITH_WAVES2FOAM` and the wave generation /
+  relaxation zone features are available; otherwise it builds and runs without
+  them. The four CI cases do not use waves2Foam. The three wave cases
+  (`RAS/Sumer2011`, `LES/Sumer2011`, `RAS/Dohmen-Janssen2002`) require it.
+- GSL: only when building with waves2Foam.
 - swak4Foam: only for the three cases using `funkySetFields`.

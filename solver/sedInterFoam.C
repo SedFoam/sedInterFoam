@@ -56,7 +56,9 @@ Date
 #include "slipFvPatchFields.H"
 #include "partialSlipFvPatchFields.H"
 #include "alphaContactAngleTwoPhaseFvPatchScalarField.H"
+#ifdef WITH_WAVES2FOAM
 #include "relaxationZone.H"
+#endif
 
 #include "dragModel.H"
 #include "phaseModel.H"
@@ -81,7 +83,9 @@ int main(int argc, char *argv[])
     #include "createControl.H"
 
     #include "readGravity.H"
+#ifdef WITH_WAVES2FOAM
     #include "readWaveProperties.H"
+#endif
     #include "createFields.H"
     #include "createTurbulence.H"
     #include "createFvOptions.H"
@@ -185,10 +189,12 @@ int main(int argc, char *argv[])
 
             #include "alphaEqn.H"
 
+#ifdef WITH_WAVES2FOAM
             if (waves)
             {
                 relaxing.correct();
             }
+#endif
 
             //#include "updateSurfaceTension.H"
 

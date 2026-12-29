@@ -25,12 +25,21 @@ EXE_INC = \
     -IinterfacialModels/lnInclude \
     -IphaseModel/lnInclude \
     -IppModel/lnInclude \
+    -DEXTBRANCH=0 \
+    -DOFPLUSBRANCH=1 \
+
+/* waves2Foam is optional. When its environment (WAVES_SRC) is sourced, the
+   wave generation and relaxation zone are compiled in and the code is built
+   with -DWITH_WAVES2FOAM; otherwise the solver builds and runs without it
+   (the waves switch and the relaxation zone are compiled out). */
+ifneq ($(strip $(WAVES_SRC)),)
+EXE_INC += \
+    -DWITH_WAVES2FOAM \
     -I$(WAVES_SRC)/waves2Foam/lnInclude \
     -I$(WAVES_SRC)/waves2FoamSampling1712/lnInclude \
     -I$(WAVES_GSL_INCLUDE) \
-    -DEXTBRANCH=0 \
-    -DOFPLUSBRANCH=1 \
-    -DXVERSION=$(WAVES_XVERSION) \
+    -DXVERSION=$(WAVES_XVERSION)
+endif
 
 EXE_LIBS = \
     -L$(FOAM_USER_LIBBIN)\
@@ -48,10 +57,13 @@ EXE_LIBS = \
     -linterfaceProperties \
     -lincompressibleTurbulenceModels \
     -ltwoPhaseInterTurbulenceModels \
+
+ifneq ($(strip $(WAVES_SRC)),)
+EXE_LIBS += \
     -L$(WAVES_LIBBIN) \
     -lwaves2Foam \
     -lwaves2FoamSampling \
     -L$(WAVES_GSL_LIB) \
     -lgsl \
     -lgslcblas
-
+endif

@@ -1,37 +1,66 @@
-sedInterFoam
-=======
+# sedInterFoam
 
 [![Release](https://img.shields.io/badge/release-2606-blue.svg)](http://github.com/SedFoam/sedInterFoam)
 [![OpenFOAM v2606](https://img.shields.io/badge/OpenFOAM-v2606-brightgreen.svg)](https://openfoam.com/)
 
-This repository provides the sedInterFoam solver (for ESI 2606 openfoam version)
+sedInterFoam is a three-dimensional two-phase flow solver with the resolution
+of a free surface, developed for sediment transport applications. It is
+extended from [sedFoam](https://github.com/SedFoam/sedFoam), itself extended
+from `twoPhaseEulerFoam` available in the 2.1.0 release of the open-source CFD
+toolbox OpenFOAM.
 
-Status
-------
+The solver is in development; pull requests are encouraged.
 
-The sedInterFoam solver is in development.
+## Prerequisites
 
-Pull requests are encouraged!
+- OpenFOAM (ESI) **v2606** (tested locally; the CI builds with the latest
+  `opencfd/openfoam-dev` image).
+- **waves2Foam** built and its `bin/bashrc` sourced. waves2Foam is **optional**
+  at compile time: if its environment is not sourced, the solver builds and
+  runs without the wave generation / relaxation zone features (see
+  `solver/Make/options`). The wave tutorials (`RAS/Sumer2011`,
+  `LES/Sumer2011`, `RAS/Dohmen-Janssen2002`) require it.
+- **GSL** (GNU Scientific Library), also needed by waves2Foam.
+- swak4Foam, only for the wave tutorials (`funkySetFields`).
 
-Features
---------
-A three-dimensional two-phase flow solver with resolution of a free surface, sedInterFoam, has been developed for sediment transport applications. The solver is extended from sedFoam, itself extended from twoPhaseEulerFoam available in the 2.1.0 release of the open-source CFD (computational fluid dynamics) toolbox OpenFOAM.
-
-waves2Foam library needs to be installed to compile sedInterFoam (don't hesitate to follow the recipe of Continuous Integration : .github/workflows/build.yml)
-
-Installation
-------------
+## Installation
 
 ```bash
+export WM_PROJECT_USER_DIR=$HOME/OpenFOAM   # or your user project dir
+
+# 1. Build waves2Foam if needed (optional, only for the wave cases)
+git clone https://github.com/sedfoam/waves2foam /tmp/waves2foam
+cd /tmp/waves2foam && ./Allwmake && cd -
+
+# 2. Build sedInterFoam
+source /tmp/waves2foam/bin/bashrc           # optional, see below
 cd $WM_PROJECT_USER_DIR
-git clone --recurse-submodules https://github.com/mathieu7an/sedInterFoam sedInterFoam
+git clone --recurse-submodules https://github.com/CyrilleBonamy/sedInterFoam.git sedInterFoam
 cd sedInterFoam
 ./Allwclean
 ./Allwmake
 ```
 
-Developers
-----------
+Without a sourced waves2Foam environment the solver builds and runs with the
+wave features compiled out (see `solver/Make/options`). The Continuous
+Integration recipe (`.github/workflows/build.yml`) documents a known-good
+build order. See `docs/CHANGELOG.md` for the revision history.
+
+## Tutorials
+
+| Case | Physics | External tools | In CI |
+|------|---------|----------------|-------|
+| `laminar/damBreak` | 2D dam break over a sediment bed | — | **yes** |
+| `laminar/1DBedLoad` | 1D bed load, laminar | — | **yes** |
+| `laminar/1DSedim` | 1D sedimentation column | — | **yes** |
+| `RAS/1DSheetFlow` | 1D sheet flow, RANS | — | **yes** |
+| `RAS/Sumer2011` | 2D sheet flow, RANS, waves | swak4Foam, waves2Foam | no |
+| `LES/Sumer2011` | 3D sheet flow, LES, waves | swak4Foam, waves2Foam | no |
+| `RAS/Dohmen-Janssen2002` | 2D oscillatory sheet flow, RANS | swak4Foam, waves2Foam | no |
+
+See `tutorials/README.md` for how to run and check a case.
+
+## Developers
 
 *   Antoine Mathieu
 *   Cyrille Bonamy
@@ -39,10 +68,8 @@ Developers
 *   Tian-Jian Hsu
 *   Julien Chauchat
 
-Acknowledgements
-----------------
+## Acknowledgements
 
-[OpenFOAM](https://www.openfoam.com) is the free, open source CFD
-software developed primarily by OpenCFD Ltd since 2004.
-The OpenFOAM trademark is owned by OpenCFD Ltd.
-
+[OpenFOAM](https://www.openfoam.com) is the free, open source CFD software
+developed primarily by OpenCFD Ltd since 2004. The OpenFOAM trademark is owned
+by OpenCFD Ltd.
