@@ -71,7 +71,7 @@ fvVectorMatrix UsEqn
     (
         fvm::ddt(rhos, Us)
       + fvm::div(rhos*phis, Us)
-      - fvm::Sp(rhos*fvc::div(phis), Us)
+      - fvm::Sp(rhos*fvc::div(fvc::absolute(phis, Us)), Us)
     )
 // effective stress term from dispersed phase
   - scalar(1.0)/(alphas+alphasSmall)*fvm::laplacian(rhos*nuFrs, Us)
@@ -109,11 +109,13 @@ surfaceScalarField phiRf
 // Assemble momentum balance equation for phase w
 fvVectorMatrix UfEqn
 (
-    (scalar(1.0) + Cvm*rhos*alphas/rhof)*
+    // added mass per unit volume of fluid: alphas*Cvm*rhof*(DDtUf - DDtUs), the
+    // opposite of the force on the sand
+    (scalar(1.0) + Cvm*alphas)*
     (
         fvm::ddt(rhof, Uf)
       + fvm::div(rhoPhi, Uf)
-      - fvm::Sp(rhof*fvc::div(phif), Uf)
+      - fvm::Sp(rhof*fvc::div(fvc::absolute(phif, Uf)), Uf)
     )
   - fvm::laplacian(rhof*nuEfff, Uf)
   + fvm::div(phiRf, Uf, "div(phiRf,Uf)")
@@ -125,8 +127,28 @@ fvVectorMatrix UfEqn
   //+ sigma*Kg*fvc::grad(gamma)
   //- gh*fvc::grad(rhof)
   + alphas*(liftCoeff + Cvm*rhof*DDtUs) // lift & added mass forces
-  //+ fvOptions(rhof*alphaf, Uf)
 );
+// fvOptions sources of the fluid phase, e.g. a porous beach
+// (explicitPorositySource with "UNames (U.fluid);").  UfEqn is written per unit
+// volume of fluid (not multiplied by alphaf), hence the rhof weight.  The
+// porosity models look their properties up as rho.<group> and nu.<group>, the
+// group being the one of U.fluid: provide them here, with nu = muf/rhof so that
+// rho*nu is the mixture dynamic viscosity muf, as in interFoam.  Without a
+// source on U.fluid the equation is untouched.
+if (fvOptions.appliesToField(Uf.name()))
+{
+    const volScalarField rhoFluid
+    (
+        IOobject::groupName("rho", Uf.group()),
+        rhof
+    );
+    const volScalarField nuFluid
+    (
+        IOobject::groupName("nu", Uf.group()),
+        muf/rhof
+    );
+    UfEqn -= fvOptions(rhof, Uf);
+}
 UfEqn.relax();
 UfEqn += fvm::Sp(alphas*K, Uf);
 fvOptions.constrain(UfEqn);

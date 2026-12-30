@@ -11,9 +11,8 @@ Revision history of the sedInterFoam solver and repository.
   `-gh*grad(rhof)`. The term was only in the fluid; it is now also in
   `phiDrags` (`pU/pEqn.H`). It is zero away from the water/air interface.
   Without it, the sand was lifted at the water table.
-- **Added mass**: the factor of the fluid is now consistent with the one of the
-  sand (`1 + Cvm*rhos*alphas/rhof`), and `DDtU` is updated at every PIMPLE
-  iteration when `Cvm` is not zero.
+- **Added mass**: `DDtU` is updated at every PIMPLE iteration when `Cvm` is not
+  zero.
 - **`alphafSmall`** (`transportProperties`, default 1e-6) protects the divisions
   by `alphaf`.
 - **`alphasPlasticMin` and `alphasPlasticMax`** (`granularRheologyProperties`,

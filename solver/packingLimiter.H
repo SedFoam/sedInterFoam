@@ -28,16 +28,15 @@ if (packingLimiter)
         max(alphas - alphasMax + packingLimiterDelta, scalar(0))
     );
 
-    // The mesh connectivity does not evolve during the run, so the neighbour
-    // lists and the volume of the one-ring stencil of every cell (used as
-    // normalisation below) are computed only once and reused by every call of
-    // the limiter (up to 100 iterations per alpha corrector).
+    // The neighbour lists and the volume of the one-ring stencil of every cell
+    // (used as normalisation below) are reused by every call of the limiter (up
+    // to 100 iterations per alpha corrector), until the mesh changes.
     static labelListList neighbour;
     static scalarField cellVolumes;
     static scalarField oneRingVolumes;
     static label cachedNCells(-1);
 
-    if (cachedNCells != mesh.nCells())
+    if (cachedNCells != mesh.nCells() || mesh.changing())
     {
         neighbour = mesh.cellCells();
         cellVolumes = mesh.cellVolumes();

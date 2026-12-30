@@ -468,7 +468,7 @@ void Foam::kineticTheoryModel::solve
      + fvm::div(phi, Theta_, "div(phi,Theta)")
      ==
        // Ps term.
-       fvm::SuSp(-PsCoeff*fvc::div(phis_), Theta_)
+       fvm::SuSp(-PsCoeff*fvc::div(fvc::absolute(phis_, Us_)), Theta_)
        // production due to shear.
        + (tau && dU)
        // granular temperature conduction.

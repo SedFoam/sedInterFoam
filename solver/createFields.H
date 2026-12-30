@@ -421,14 +421,14 @@ volVectorField DDtUs
 (
     fvc::ddt(Us)
   + fvc::div(phis, Us)
-  - fvc::div(phis)*Us
+  - fvc::div(fvc::absolute(phis, Us))*Us
 );
 
 volVectorField DDtUf
 (
     fvc::ddt(Uf)
   + fvc::div(phif, Uf)
-  - fvc::div(phif)*Uf
+  - fvc::div(fvc::absolute(phif, Uf))*Uf
 );
 
 // MULES flux from previous time-step

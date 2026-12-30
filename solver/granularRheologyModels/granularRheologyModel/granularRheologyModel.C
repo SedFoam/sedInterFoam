@@ -40,6 +40,7 @@ Foam::granularRheologyModel::granularRheologyModel
 )
 :
     alphas_(phases.alpha()),
+    Us_(phases.U()),
     phis_(phases.phi()),
     rhos_(phases.rho()),
     ds_(phases.d()),
@@ -390,7 +391,7 @@ void Foam::granularRheologyModel::solve
     (
          fvm::ddt(ps_new_value)
          + fvm::div(phis_, ps_new_value, "div(phis,ps_new_value)")
-         - fvm::Sp(fvc::div(phis_), ps_new_value)
+         - fvm::Sp(fvc::div(fvc::absolute(phis_, Us_)), ps_new_value)
         ==
         tau_inv_par*(ps_)
         -fvm::Sp(tau_inv_par, ps_new_value)
