@@ -30,6 +30,8 @@ License
 
 namespace Foam
 {
+namespace sedInterFoam
+{
     defineTypeNameAndDebug(SyamlalOBrien, 0);
 
     addToRunTimeSelectionTable
@@ -39,14 +41,15 @@ namespace Foam
         dictionary
     );
 }
+}
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::SyamlalOBrien::SyamlalOBrien
+Foam::sedInterFoam::SyamlalOBrien::SyamlalOBrien
 (
     const dictionary& interfaceDict,
-    const phaseModel& phases,
+    const Foam::sedInterFoam::phaseModel& phases,
     const volScalarField& rhof,
     const volScalarField& nuf
 )
@@ -57,13 +60,13 @@ Foam::SyamlalOBrien::SyamlalOBrien
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::SyamlalOBrien::~SyamlalOBrien()
+Foam::sedInterFoam::SyamlalOBrien::~SyamlalOBrien()
 {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField> Foam::SyamlalOBrien::K
+Foam::tmp<Foam::volScalarField> Foam::sedInterFoam::SyamlalOBrien::K
 (
     const volScalarField& Ur
 ) const

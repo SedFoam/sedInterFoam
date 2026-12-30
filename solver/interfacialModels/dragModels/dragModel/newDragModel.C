@@ -27,10 +27,10 @@ License
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-Foam::autoPtr<Foam::dragModel> Foam::dragModel::New
+Foam::autoPtr<Foam::sedInterFoam::dragModel> Foam::sedInterFoam::dragModel::New
 (
     const dictionary& interfaceDict,
-    const phaseModel& phases,
+    const Foam::sedInterFoam::phaseModel& phases,
     const volScalarField& rhof,
     const volScalarField& nuf
 )

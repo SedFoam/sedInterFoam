@@ -22,7 +22,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::GidaspowErgunWenYu
+    Foam::sedInterFoam::GidaspowErgunWenYu
 
 Description
     D. Gidaspow, Multiphase flow and fluidization,
@@ -33,14 +33,16 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef GidaspowErgunWenYu_H
-#define GidaspowErgunWenYu_H
+#ifndef Foam_sedInterFoam_GidaspowErgunWenYu_H
+#define Foam_sedInterFoam_GidaspowErgunWenYu_H
 
 #include "dragModel.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
+{
+namespace sedInterFoam
 {
 
 /*---------------------------------------------------------------------------*\
@@ -82,6 +84,7 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+} // End namespace sedInterFoam
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

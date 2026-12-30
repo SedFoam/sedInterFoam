@@ -43,8 +43,8 @@ namespace Foam
 Foam::MerckelbachKranenburg::MerckelbachKranenburg
 (
     const dictionary& ppDict,
-    const phaseModel& phases,
-    const phaseModel& phasew
+    const Foam::sedInterFoam::phaseModel& phases,
+    const Foam::sedInterFoam::phaseModel& phasew
 )
 :
     ppModel(ppDict, phases, phasew)

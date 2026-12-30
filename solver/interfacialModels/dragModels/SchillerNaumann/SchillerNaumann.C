@@ -30,6 +30,8 @@ License
 
 namespace Foam
 {
+namespace sedInterFoam
+{
     defineTypeNameAndDebug(SchillerNaumann, 0);
 
     addToRunTimeSelectionTable
@@ -39,14 +41,15 @@ namespace Foam
         dictionary
     );
 }
+}
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::SchillerNaumann::SchillerNaumann
+Foam::sedInterFoam::SchillerNaumann::SchillerNaumann
 (
     const dictionary& interfaceDict,
-    const phaseModel& phases,
+    const Foam::sedInterFoam::phaseModel& phases,
     const volScalarField& rhof,
     const volScalarField& nuf
 )
@@ -57,13 +60,13 @@ Foam::SchillerNaumann::SchillerNaumann
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::SchillerNaumann::~SchillerNaumann()
+Foam::sedInterFoam::SchillerNaumann::~SchillerNaumann()
 {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField> Foam::SchillerNaumann::K
+Foam::tmp<Foam::volScalarField> Foam::sedInterFoam::SchillerNaumann::K
 (
     const volScalarField& Ur
 ) const

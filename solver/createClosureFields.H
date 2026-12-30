@@ -46,7 +46,8 @@ IOdictionary interfacialProperties
     )
 );
 
-autoPtr<dragModel> drags = dragModel::New
+autoPtr<Foam::sedInterFoam::dragModel> drags =
+    Foam::sedInterFoam::dragModel::New
 (
     interfacialProperties,
     phases,
@@ -54,7 +55,8 @@ autoPtr<dragModel> drags = dragModel::New
     nuf
 );
 
-autoPtr<dragModel> dragf = dragModel::New
+autoPtr<Foam::sedInterFoam::dragModel> dragf =
+    Foam::sedInterFoam::dragModel::New
 (
     interfacialProperties,
     phases,

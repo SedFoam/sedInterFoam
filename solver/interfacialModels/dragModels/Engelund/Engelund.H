@@ -22,7 +22,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::Engelund
+    Foam::sedInterFoam::Engelund
 
 Description
     H, Enwald, E. Peirano, A-E Almstedt
@@ -35,14 +35,16 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef Engelund_H
-#define Engelund_H
+#ifndef Foam_sedInterFoam_Engelund_H
+#define Foam_sedInterFoam_Engelund_H
 
 #include "dragModel.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
+{
+namespace sedInterFoam
 {
 
 /*---------------------------------------------------------------------------*\
@@ -84,6 +86,7 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+} // End namespace sedInterFoam
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
