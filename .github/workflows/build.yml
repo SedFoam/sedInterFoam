@@ -107,6 +107,12 @@ jobs:
           if grep -E 'FOAM FATAL|Segmentation fault|sigFpe' log.sedInterFoam; then exit 1; fi
           if grep -iE '\b(nan|inf)\b' log.sedInterFoam; then exit 1; fi
           echo "OK: reached End at t=$endTime"
+      - name: check C++ symbol isolation
+        if: matrix.case == 'laminar/damBreak'
+        working-directory: tutorials/${{ matrix.case }}
+        run: |
+          shopt -s expand_aliases && source /openfoam/bash.rc
+          runuser -u sudofoam -- ./testSymbolIsolation.sh
       # Artifact names cannot contain '/', and the expression language has no
       # replace() function: sanitize the case name in the shell and pass it to
       # the upload step through an output.
