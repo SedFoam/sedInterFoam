@@ -48,15 +48,6 @@ License
         )
     );
 
-    surfaceScalarField oneOverAlphaf
-    (
-        fvc::interpolate
-        (
-            scalar(1.0)/alphaf,
-            "interpolate(oneoveralphaf)"
-        )
-    );
-
     // local Schmidt number
     if (SUSlocal)
     {
@@ -106,6 +97,11 @@ License
            *(
                fvc::interpolate(rhos-rhof)*(gravity & mesh.Sf())
             )
+          // buoyancy at the water/air interface: with p = p_rgh + rhof*gh, the
+          // pressure force -grad(p) of both phases contains -gh*grad(rhof)
+          // (same term in phiDragf). Without it, the sand crossed by the water
+          // table is lifted by the jump of p_rgh.
+          - (ghf*fvc::snGrad(rhof))*rUsAf*mesh.magSf()
           // mean pressure gradient
           + rUsAf*(gradPOSC & mesh.Sf())
         );
@@ -222,11 +218,13 @@ License
             );
 
             p_rghEqn.setReference(pRefCell, getRefCellValue(p_rgh, pRefCell));
-#if (defined(OFVERSION) && (OFVERSION >= 700))
-            p_rghEqn.solve();
-#else
+            // Keep the explicit solver selection. The no-argument
+            // p_rghEqn.solve() present in newer versions would use the default
+            // "p_rgh" dictionary and ignore "p_rghFinal" (relTol 0, selected
+            // on the final PIMPLE inner iteration), which changes the results:
+            // the damBreak CI case is no longer bit-identical. The classic
+            // branch is therefore kept for bit-for-bit reproducibility.
             p_rghEqn.solve(mesh.solver(p_rgh.select(pimple.finalInnerIter())));
-#endif
             if (pimple.finalNonOrthogonalIter())
             {
             // Compute pressure gradient at cell faces

@@ -70,7 +70,6 @@ PIMPLE
     nAlphaSubCycles 0;
     pRefCell        0;
     pRefValue       0;
-    faceMomentum    false;
 }
 
 // ************************************************************************* //

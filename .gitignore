@@ -1,0 +1,17 @@
+# OpenFOAM build artefacts
+lnInclude/
+**/Make/linux*
+*.dep
+*.o
+*.so
+*.dylib
+
+# OpenFOAM run-time output
+log*
+postProcessing/
+[0-9]*/
+VTK/
+
+# Python
+__pycache__/
+*.pyc

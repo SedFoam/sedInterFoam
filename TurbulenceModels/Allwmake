@@ -5,11 +5,4 @@ set -x
 
 turbulenceModels/Allwmake
 
-if [ -f wallFunctions/Allwmake ]
-then
-    wallFunctions/Allwmake
-else
-    echo "Missing: wallFunctions/Allwmake"
-fi
-
 #------------------------------------------------------------------------------

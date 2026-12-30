@@ -193,8 +193,7 @@ License
         Info<< "Free surface calculation is turned OFF" << endl << endl;
         gamma = 1.0;
         alphaf = min(max(1.0-alphas, scalar(0)), scalar(1.0));
-        alphaw = alphaf;
-        alphag = 0.0;
+        #include "updateMixtureProperties.H"
     }
     // Construct the complete mass flux
     rhoPhi =

@@ -41,61 +41,53 @@ if (ClipUs.value()==1)
     //phi = alphasf*phis + (1-alphasf)*phif;
 }
 
-if (InitFreeze.value()==1)
+// Freeze the bed. The direction normal to the bed is deduced from gravity, so
+// that inclined configurations are handled:
+//   InitFreeze = 1: the bed is immobile in the streamwise and spanwise
+//                   directions (only the normal velocity is kept)
+//   InitFreeze = 2: only the streamwise direction is frozen
+if (InitFreeze.value()==1 || InitFreeze.value()==2)
 {
-// in this way the bed is immobile in streamwise
-    volScalarField temp(Us & gravity);
-// extract vertical component of velocity component,we get ( 0 ,0,w)
-    volVectorField Ustemp(temp*gravity/magSqr(gravity));
-
-    scalar indv1((vector(0, 1, 0) & gravity.value()));
-    scalar indv2((vector(0, 0, 1) & gravity.value()));
-
-    int ind = 0;
-    if (indv1 != 0) {ind = 1;}
-    if (indv2 != 0) {ind = 2;}
-
-    forAll(alphas, cell)
+    if (mag(gravity.value()) < SMALL)
     {
-// initially, we need to fix the bed level, and let the flow develop
-// only cell centers are considered
-// 0-->x, 1-->y, 2-->z
-        if (mesh.cellCentres()[cell][ind] < fixbeddepth.value())
-        {
-// exclude the horizontal conponents
-            Us[cell] = Ustemp[cell];
-        }
+        FatalErrorInFunction
+            << "InitFreeze requires a non-zero gravity" << exit(FatalError);
     }
-    phis = (fvc::interpolate(Us) & mesh.Sf());
-    phi = fvc::interpolate(alphas)*phis + fvc::interpolate(alphaf)*phif;
-}
 
-if (InitFreeze.value()==2)
-{
-// in this way the bed is immobile in streamwise
-    volScalarField temp(Us & gravity);
-// extract vertical component of velocity component,we get ( 0 ,0,w)
-    volVectorField Ustemp(temp*gravity/magSqr(gravity));
-// extract spanwise component of velocity, we get ( 0,v,0)
-    volVectorField Ustemp2((Us & vector(0, 1, 0))*vector(0, 1, 0));
+    // Unit vector opposite to gravity
+    const vector up(-gravity.value()/mag(gravity.value()));
 
-    scalar indv1((vector(0, 1, 0) & gravity.value()));
-    scalar indv2((vector(0, 0, 1) & gravity.value()));
+    // Spanwise direction: horizontal projection of the y axis. It vanishes when
+    // gravity is aligned with y, in which case InitFreeze = 2 reduces to
+    // InitFreeze = 1.
+    vector spanwise(vector(0, 1, 0) - (vector(0, 1, 0) & up)*up);
+    if (mag(spanwise) > SMALL)
+    {
+        spanwise /= mag(spanwise);
+    }
+    else
+    {
+        spanwise = Zero;
+    }
 
-    int ind = 0;
-    if (indv1 != 0) {ind = 1;}
-    if (indv2 != 0) {ind = 2;}
+    // Normal and spanwise components of the solid velocity
+    const volVectorField Ustemp(up*(up & Us));
+    const volVectorField Ustemp2(spanwise*(spanwise & Us));
+
+    const bool freezeSpanwise(InitFreeze.value()==1);
 
     forAll(alphas, cell)
     {
 // initially, we need to fix the bed level, and let the flow develop
 // only cell centers are considered
-// 0-->x, 1-->y, 2-->z
-       if (mesh.cellCentres()[cell][ind] < fixbeddepth.value())
-       {
-// only exclude the streamwise conponents
-           Us[cell] = Ustemp[cell]+Ustemp2[cell];
-       }
+        const scalar height(mesh.cellCentres()[cell] & up);
+        if (height < fixbeddepth.value())
+        {
+            Us[cell] =
+                freezeSpanwise
+              ? Ustemp[cell]
+              : Ustemp[cell] + Ustemp2[cell];
+        }
     }
     phis = (fvc::interpolate(Us) & mesh.Sf());
     phi = fvc::interpolate(alphas)*phis + fvc::interpolate(alphaf)*phif;

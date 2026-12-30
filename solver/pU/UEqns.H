@@ -37,8 +37,7 @@ gradPOSC =
   + gradPAMP4*Foam::cos(initTheta4*pi/180.0 + 4.0*2.0*pi*runTime.value()/oscpT)
   + gradPAMP5*Foam::cos(initTheta5*pi/180.0 + 5.0*2.0*pi*runTime.value()/oscpT)
 );
-// Compute mixture density
-rho = alphas*rhos+alphaf*rhof;
+// The mixture density rho is updated in updateMixtureProperties.H
 if (SUSaniso)
 {
     suss = SUS*(K/rhos)*alphaf/(alphas+alphasSmall)*turbulencef->nut()
@@ -104,13 +103,13 @@ volTensorField Rcf
 surfaceScalarField phiRf
 (
   - fvc::interpolate(rhof*nuEfff)*mesh.magSf()*(fvc::snGrad(alphaf))
-   /fvc::interpolate(alphaf)
+   /fvc::interpolate(alphafStab)
 );
 
 // Assemble momentum balance equation for phase w
 fvVectorMatrix UfEqn
 (
-    (scalar(1.0) + Cvm*rhof*alphas/rhof)*
+    (scalar(1.0) + Cvm*rhos*alphas/rhof)*
     (
         fvm::ddt(rhof, Uf)
       + fvm::div(rhoPhi, Uf)
@@ -120,7 +119,7 @@ fvVectorMatrix UfEqn
   + fvm::div(phiRf, Uf, "div(phiRf,Uf)")
   - fvm::Sp(fvc::div(phiRf), Uf)
   + fvc::div(rhof*Rcf)
-  + (rhof*fvc::grad(alphaf)/(alphaf) & Rcf)
+  + (rhof*fvc::grad(alphaf)/alphafStab & Rcf)
     ==
     rhof*susf     // anistropic turbulent suspension term
   //+ sigma*Kg*fvc::grad(gamma)
