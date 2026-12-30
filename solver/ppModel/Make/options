@@ -10,5 +10,5 @@ EXE_INC = \
     -I../phaseModel/lnInclude
 
 LIB_LIBS = \
-    -L$(FOAM_USER_LIBBIN)\
-    -ltwoPhaseModel
+    -L$(FOAM_MODULE_LIBBIN)\
+    -ltwoPhaseSedInterModel
