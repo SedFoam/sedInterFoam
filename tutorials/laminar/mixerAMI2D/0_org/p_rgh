@@ -1,0 +1,65 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      p_rgh;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [1 -1 -2 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    hub
+    {
+        type            fixedFluxPressure;
+        value           uniform 0;
+    }
+
+    impeller
+    {
+        type            fixedFluxPressure;
+        value           uniform 0;
+    }
+
+    stator
+    {
+        type            fixedFluxPressure;
+        value           uniform 0;
+    }
+
+    AMI1
+    {
+        type            cyclicAMI;
+        value           uniform 0;
+    }
+
+    AMI2
+    {
+        type            cyclicAMI;
+        value           uniform 0;
+    }
+
+    front
+    {
+        type            empty;
+    }
+
+    back
+    {
+        type            empty;
+    }
+}
+
+
+// ************************************************************************* //

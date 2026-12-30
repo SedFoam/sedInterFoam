@@ -1,0 +1,25 @@
+#!/bin/bash
+#------------------------------------------------------------------------------
+# Run this tutorial case. Exits non-zero as soon as a step fails, so that the
+# CI job fails when the solver crashes.
+#
+# The simulation length and time step can be shortened for CI by using a
+# controlDict_CI file:
+#     cp -f system/controlDict_CI system/controlDict
+#------------------------------------------------------------------------------
+cd "${0%/*}" || exit 1
+
+. "$WM_PROJECT_DIR/bin/tools/RunFunctions"
+
+set -e
+
+# Initial time directory
+if [ -d 0_org ]
+then
+    rm -rf 0
+    cp -r 0_org 0
+fi
+
+runApplication blockMesh
+
+runApplication sedInterFoam

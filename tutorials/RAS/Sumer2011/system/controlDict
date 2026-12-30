@@ -47,9 +47,10 @@ runTimeModifiable on;
 
 adjustTimeStep  yes;
 
-maxCo           0.3;//0.5;// 0.1;
+// The run diverges with 0.3
+maxCo           0.1;
 
-maxAlphaCo      0.3;//0.5; //0.1
+maxAlphaCo      0.1;
 
 maxDeltaT       5e-3;
 

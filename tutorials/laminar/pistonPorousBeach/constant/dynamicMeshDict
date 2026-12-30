@@ -1,0 +1,36 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Morphing mesh driven by the piston (0_org/pointDisplacement).
+//
+// The diffusivity 1/d, d being the distance to the END WALL, makes the mesh
+// stiff at that end: the displacement decays as (1 - x/L)^2 instead of 1 - x/L,
+// so that it is 5 times smaller than the stroke at the toe of the porous beach
+// (x = 4.4 m) and vanishes at the end wall.  There is no sediment here: the
+// strict confinement of the motion used in pistonBeach (constant/
+// motionDiffusivity) is not needed.
+dynamicFvMesh       dynamicMotionSolverFvMesh;
+
+motionSolverLibs    (fvMotionSolvers);
+
+motionSolver        displacementLaplacian;
+
+displacementLaplacianCoeffs
+{
+    diffusivity     inverseDistance (endWall);
+}
+
+// ************************************************************************* //

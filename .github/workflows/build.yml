@@ -53,6 +53,10 @@ jobs:
           - laminar/1DBedLoad
           - laminar/1DSedim
           - RAS/1DSheetFlow
+          - laminar/sloshingTank
+          - laminar/mixerAMI2D
+          - laminar/pistonBeach
+          - laminar/pistonPorousBeach
     name: test (${{ matrix.case }})
     defaults:
       run:

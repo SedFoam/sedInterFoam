@@ -1,0 +1,165 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// 20 m long flume, 1.2 m high, 0.5 m wide (2D: one cell, empty front/back).
+//
+// Only the beach is meshed as sediment: the sand is not a separate region but
+// a region of large alpha.solid inside the mesh (see 0_org/alpha.solid).  The
+// mesh is nevertheless split in two zones so that the sand has a wall to rest
+// against at its upstream end:
+//
+//   flume   x = 0.0 - 15.0, y = 0.16 - 1.20   (solid floor, water only)
+//   beach   x = 15.0 - 20.0, y = 0.16 - 1.20  (water above the sand)
+//   sand    x = 15.0 - 20.0, y = 0.00 - 0.16  (alpha.solid, erodible)
+//
+// The flume floor (y = 0.16 m) is a wall from the paddle to x = 15 m, so the
+// 0.59 m of water flows over a rigid bed for the first 15 m and only meets
+// the erodible beach at x = 15 m.  The sand rests on the flume bottom and on the
+// vertical wall "beachToe" (x = 15 m, y < 0.16 m), so its upstream face is
+// supported: a sand cliff standing on an open floor slides downstream and the
+// bed mass grows, which ends in a contact-pressure blow-up after about 2 s.
+//
+// The sand also must not sit next to the paddle.  The sediment is carried by
+// the flow, not by the mesh (the mesh is static from x = 1.5 m on, see
+// constant/motionDiffusivity), so a moving wall touching the bed would push
+// the sand into the fixed cells in front of it: alpha.solid would reach
+// alphasMax and the Johnson-Jackson contact pressure would diverge.  Fifteen
+// metres of rigid floor keep the paddle and the beach apart.
+//
+// The piston is the left wall (y = 0.16 to 1.2 m); it oscillates in x with
+// "oscillatingDisplacement" (0_org/pointDisplacement).
+
+scale   1;
+
+vertices
+(
+    // flume floor, upstream end (also the beach toe at x = 15 m)
+    ( 0.0  0.16 0.0)   // 0
+    (15.0  0.16 0.0)   // 1
+    (15.0  1.20 0.0)   // 2
+    ( 0.0  1.20 0.0)   // 3
+    ( 0.0  0.16 0.5)   // 4
+    (15.0  0.16 0.5)   // 5
+    (15.0  1.20 0.5)   // 6
+    ( 0.0  1.20 0.5)   // 7
+
+    // outlet
+    (20.0  0.16 0.0)   // 8
+    (20.0  1.20 0.0)   // 9
+    (20.0  0.16 0.5)   // 10
+    (20.0  1.20 0.5)   // 11
+
+    // flume bottom under the sand
+    (15.0  0.00 0.0)   // 12
+    (20.0  0.00 0.0)   // 13
+    (15.0  0.00 0.5)   // 14
+    (20.0  0.00 0.5)   // 15
+);
+
+blocks
+(
+    // flume: 300 x 52 cells, dx = 0.05 m, dy = 0.02 m
+    hex ( 0  1  2  3  4  5  6  7) (300 52 1) simpleGrading (1 1 1)
+
+    // water above the beach: 100 x 52 cells, dx = 0.05 m, dy = 0.02 m
+    hex ( 1  8  9  2  5 10 11  6) (100 52 1) simpleGrading (1 1 1)
+
+    // sand: 100 x 8 cells, dx = 0.05 m, dy = 0.02 m
+    hex (12 13  8  1 14 15 10  5) (100  8 1) simpleGrading (1 1 1)
+);
+
+edges
+(
+);
+
+boundary
+(
+    piston
+    {
+        type wall;
+        faces
+        (
+            (0 4 7 3)
+        );
+    }
+
+    flumeFloor
+    {
+        type wall;
+        faces
+        (
+            (0 1 5 4)
+        );
+    }
+
+    beachToe
+    {
+        type wall;
+        faces
+        (
+            (12 14 5 1)
+        );
+    }
+
+    lowerWall
+    {
+        type wall;
+        faces
+        (
+            (12 13 15 14)
+        );
+    }
+
+    rightWall
+    {
+        type wall;
+        faces
+        (
+            ( 8  9 11 10)
+            (13  8 10 15)
+        );
+    }
+
+    atmosphere
+    {
+        type patch;
+        faces
+        (
+            (3 2 6 7)
+            (2 9 11 6)
+        );
+    }
+
+    frontAndBack
+    {
+        type empty;
+        faces
+        (
+            ( 0  3  2  1)
+            ( 4  5  6  7)
+            ( 1  2  9  8)
+            ( 5 10 11  6)
+            (12  8  1 13)
+            (14  5 15 10)
+        );
+    }
+);
+
+mergePatchPairs
+(
+);
+
+// ************************************************************************* //

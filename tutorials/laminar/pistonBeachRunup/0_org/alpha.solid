@@ -1,0 +1,220 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\    /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      alpha.solid;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 0 0 0 0];
+
+// The sediment fills the beach, from the toe at x = 3 m (where its surface is
+// level with the flume floor, y = 0.16 m) up a continuous 1:8 slope all the
+// way to the outlet: y = 0.16 + (x - 3)/8, i.e. y = 1.035 m at x = 10 m (the
+// top of the domain is y = 1.20 m).  Unlike pistonBeachBreaking there is no
+// crest and no plateau: the slope keeps rising, crosses the still water level
+// (y = 0.75 m) at x = 7.72 m and emerges — the beach becomes dry (air above
+// the bed) downstream of the shoreline.  Upstream of x = 3 m the flume floor
+// is rigid and the flow is single-phase, as in a real wave flume where the
+// paddle works over a solid floor.  The bed is initialised at its dense
+// hydrostatic-equilibrium packing (alpha.solid between 0.605 just below the
+// bed surface and 0.618 in the deepest cell; see the code below) and 0 in the
+// water column.  The equilibrium is recomputed per cell with the column split
+// at the still water level: saturated below (buoyant weight, as above), dry
+// above (full solid weight) -- the emerged beach is initialised at its *dry*
+// hydrostatic equilibrium, otherwise it would settle, reach alphasMax and
+// explode the Johnson-Jackson contact pressure within the first tenth of a
+// second.
+//
+// The sand stays away from the paddle because the sediment is carried by the
+// flow, not by the mesh: the mesh is static from x = 1.5 m on (see
+// constant/motionDiffusivity), so a moving wall touching the bed would push
+// the sand into the fixed cells in front of it, alpha.solid would reach
+// alphasMax and the Johnson-Jackson contact pressure would diverge.  Three
+// metres of rigid floor keep the paddle and the beach apart.
+//
+// The beach emerges: over the last 2.3 m the bed lies above the still water
+// level, so the wave shoals on the submerged 1:8 slope (h -> 0 toward the
+// shoreline), breaks right at the waterline and runs up the dry slope — a
+// real breaker, not the overtopping of a submerged crest.
+internalField   #codeStream
+{
+    codeInclude
+    #{
+        #include "fvCFD.H"
+    #};
+
+    codeOptions
+    #{
+        -I$(LIB_SRC)/finiteVolume/lnInclude \
+        -I$(LIB_SRC)/meshTools/lnInclude
+    #};
+
+    codeLibs
+    #{
+        -lfiniteVolume \
+        -lmeshTools
+    #};
+
+    code
+    #{
+        const IOdictionary& d = static_cast<const IOdictionary&>(dict);
+        const fvMesh& mesh = refCast<const fvMesh>(d.db());
+        scalarField alphas(mesh.nCells(), 0);
+
+        // Dense sand bed in hydrostatic equilibrium.
+        //
+        // For a saturated bed the Johnson-Jackson contact pressure balances
+        // the buoyant weight of the sediment column above each cell,
+        //     pff(a) = Fr (a - aMin)^3 / (aMax - a)^5
+        //            = aRef (rhoS - rhoW) g (yBed - y),
+        // and this relation is inverted for a by bisection.  The result is a
+        // dense bed (a = 0.605 just below the surface to 0.618 at the bottom),
+        // the equilibrium packing of sand (rhoS = 2650 kg/m3, d = 0.25 mm).  A
+        // loose a = 0.5 bed would instead compact at the settling velocity of
+        // sand, reach alphasMax and make the contact pressure singular.
+        //
+        // The bed surface crosses the still water level (y = 0.75 m) at
+        // x = 7.72 m, so part of the beach is dry.  For the dry portion of a
+        // column the same balance holds with the FULL solid weight (no water
+        // buoyancy), P = aRef rhoS g (yBed - y), which is higher than the
+        // buoyant value by rhoS/(rhoS - rhoW) ~ 1.6 -- a saturated-equilibrium
+        // initialization of the emerged beach is under-compressed by ~60 %,
+        // the pile settles, hits alphasMax and fires the 1/(alphasMax - a)^5
+        // singularity within ~ 0.1 s (measured in the first runup attempt).
+        // The wet/dry split below keeps the whole beach at rest from step one.
+        const scalar rhoS = 2650.0;
+        const scalar rhoW = 1000.0;
+        const scalar gMag = 9.81;
+        const scalar Fr = 0.05;
+        const scalar aMin = 0.57;
+        const scalar aMax = 0.635;
+        // Mean packing used to integrate the buoyant weight of the column.
+        const scalar aRef = 0.60;
+
+        forAll(mesh.C(), i)
+        {
+            const scalar x = mesh.C()[i].x();
+            const scalar y = mesh.C()[i].y();
+
+            // Bed surface: the flume floor is rigid (no sediment) up to
+            // x = 3 m, then the beach rises as a continuous 1:8 slope from
+            // y = 0.16 m at the toe to y = 1.035 m at the outlet wall — no
+            // crest, no plateau.  The bed crosses the still water level
+            // (y = 0.75 m) at x = 7.72 m and emerges: downstream of the
+            // shoreline the slope is dry (air above the bed), and the wave
+            // shoals, breaks and runs up on it.  Only the beach is erodible.
+            //
+            // The sand rests on the flume bottom and on the beach toe (the
+            // vertical wall at x = 3 m below y = 0.16 m, see
+            // system/blockMeshDict), so its upstream face is supported: a sand
+            // slope ending on an open vertical face slides downstream and the
+            // bed mass grows by about 1 % per second, which ends in a
+            // contact-pressure blow-up after roughly 2 s.
+            //
+            // The beach toe is placed on the cell FACE y = 0.16 m on purpose:
+            // a flat surface falling exactly on a cell centre (y = 0.15 m)
+            // leaves the first bed cell either empty or half filled depending
+            // on the round-off of (yBed - y) == 0, and the solver then slowly
+            // packs that cell (the same drift).  The slope cannot follow the
+            // faces: it cuts a few surface cells, which stay loose (the
+            // Johnson-Jackson pressure vanishes below a = 0.57).
+            scalar yBed = 0.16;
+            if (x > 3.0)
+            {
+                yBed = 0.16 + (x - 3.0)/8.0;
+            }
+
+            const scalar depth = yBed - y;
+            if (depth <= 0)
+            {
+                continue;
+            }
+
+            // Split the sediment column at the still water level (y = 0.75 m):
+            // the submerged portion is saturated (buoyant weight, see above),
+            // the emerged portion is dry and the contact pressure must support
+            // the full solid weight (rhoS instead of rhoS - rhoW).  Identical
+            // to the buoyant formula for a fully submerged bed (hDry = 0).
+            const scalar hWet = max(0.0, min(yBed, 0.75) - y);
+            const scalar hDry = max(0.0, yBed - max(y, 0.75));
+            const scalar P = aRef*(rhoS - rhoW)*gMag*hWet + aRef*rhoS*gMag*hDry;
+
+            scalar lo = aMin + 1.0e-6;
+            scalar hi = aMax - 1.0e-4;
+            for (int it = 0; it < 80; it++)
+            {
+                const scalar mid = 0.5*(lo + hi);
+                if (Fr*pow(mid - aMin, 3)/pow(aMax - mid, 5) < P)
+                {
+                    lo = mid;
+                }
+                else
+                {
+                    hi = mid;
+                }
+            }
+            alphas[i] = 0.5*(lo + hi);
+
+            // Minimum of 0.61 in every bed cell.  The hydrostatic value of the
+            // surface cells is only ~ 0.605, where the contact pressure is
+            // almost zero: they would drain and compact the cells below.  At
+            // 0.61 the contact pressure (~ 330 Pa) is the weight of one cell
+            // (rhoS*g*alpha*dy ~ 320 Pa).  The deeper cells (0.615 to 0.618)
+            // are not modified.
+            alphas[i] = max(alphas[i], 0.61);
+        }
+
+        alphas.writeEntry("", os);
+    #};
+};
+
+boundaryField
+{
+    piston
+    {
+        type            zeroGradient;
+    }
+
+    flumeFloor
+    {
+        type            zeroGradient;
+    }
+
+    beachToe
+    {
+        type            zeroGradient;
+    }
+
+    lowerWall
+    {
+        type            zeroGradient;
+    }
+
+    rightWall
+    {
+        type            zeroGradient;
+    }
+
+    atmosphere
+    {
+        type            inletOutlet;
+        inletValue      uniform 0;
+        value           uniform 0;
+    }
+
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

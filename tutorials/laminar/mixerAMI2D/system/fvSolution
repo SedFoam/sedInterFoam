@@ -1,0 +1,94 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    p_rgh
+    {
+        solver          PCG;
+        preconditioner  DIC;
+        tolerance       1e-07;
+        relTol          0.05;
+    }
+
+    // Solver used by the (optional) flux correction correctPhi, after a
+    // mesh update.  CorrectPhi.H solves for a pcorr field; use the same
+    // "pcorr.*" expression as the pimpleFoam moving-mesh tutorials.
+    "pcorr.*"
+    {
+        solver          GAMG;
+        smoother        DICGaussSeidel;
+        cacheAgglomeration no;
+        tolerance        0.02;
+        relTol           0;
+    }
+
+    p_rghFinal
+    {
+        $p_rgh;
+        relTol          0;
+    }
+
+    "(alpha.*|gamma|Theta|ps|ps_new_value|alphasPlastic|W)"
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-8;
+        relTol          0;
+        nLimiterIter    5;
+    }
+    "(alpha.*Final|gammaFinal|ThetaFinal|ps|psFinal|alphasPlasticFinal|WFinal)"
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-8;
+        relTol          0;
+        nLimiterIter    5;
+    }
+    U
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-06;
+        relTol          0;
+    }
+}
+
+PIMPLE
+{
+    momentumPredictor 0;
+    nOuterCorrectors  2;
+    nCorrectors       3;
+    nNonOrthogonalCorrectors 0;
+    correctAlpha      0;
+    nAlphasCorr       1;
+    nGammaCorr        0;
+    nAlphaSubCycles   1;
+    pRefCell          0;
+    pRefValue         0;
+    MULESCorr         yes;
+    nLimiterIter      5;
+    cAlpha            1;
+
+    // With a dynamic mesh (morphing + changing AMI topology) the flux is
+    // recomputed after the mesh update and corrected so that it stays
+    // divergence-free:  correctPhi yes.
+    correctPhi         yes;
+    moveMeshOuterCorrectors no;
+}
+
+// ************************************************************************* //
