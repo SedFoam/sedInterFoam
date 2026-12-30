@@ -32,9 +32,9 @@ License
 
 Foam::kineticTheoryModel::kineticTheoryModel
 (
-    const Foam::phaseModel& phases,
+    const Foam::sedInterFoam::phaseModel& phases,
     const Foam::volVectorField& Uf,
-    const Foam::dragModel& drags
+    const Foam::sedInterFoam::dragModel& drags
 )
 :
     phases_(phases),

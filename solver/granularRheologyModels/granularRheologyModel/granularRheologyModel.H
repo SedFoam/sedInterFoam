@@ -175,7 +175,7 @@ public:
     //- Construct from components
     granularRheologyModel
     (
-        const phaseModel& phases,
+        const Foam::sedInterFoam::phaseModel& phases,
         const volScalarField& rhof,
         const volScalarField& nuf,
         const volScalarField& p_p_total,

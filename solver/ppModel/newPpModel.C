@@ -27,8 +27,8 @@ License
 Foam::autoPtr<Foam::ppModel> Foam::ppModel::New
 (
     const dictionary& ppDict,
-    const phaseModel& phases,
-    const phaseModel& phasew
+    const Foam::sedInterFoam::phaseModel& phases,
+    const Foam::sedInterFoam::phaseModel& phasew
 )
 {
     word ppModelType

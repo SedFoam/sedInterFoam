@@ -37,8 +37,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef JohnsonJackson_H
-#define JohnsonJackson_H
+#ifndef Foam_sedInterFoam_JohnsonJackson_H
+#define Foam_sedInterFoam_JohnsonJackson_H
 
 #include "ppModel.H"
 
@@ -68,8 +68,8 @@ public:
         JohnsonJackson
         (
             const dictionary& ppDict,
-            const phaseModel& phases,
-            const phaseModel& phasew
+            const Foam::sedInterFoam::phaseModel& phases,
+            const Foam::sedInterFoam::phaseModel& phasew
         );
 
 

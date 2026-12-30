@@ -30,6 +30,8 @@ License
 
 namespace Foam
 {
+namespace sedInterFoam
+{
     defineTypeNameAndDebug(Engelund, 0);
 
     addToRunTimeSelectionTable
@@ -39,14 +41,15 @@ namespace Foam
         dictionary
     );
 }
+}
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::Engelund::Engelund
+Foam::sedInterFoam::Engelund::Engelund
 (
     const dictionary& interfaceDict,
-    const phaseModel& phases,
+    const Foam::sedInterFoam::phaseModel& phases,
     const volScalarField& rhof,
     const volScalarField& nuf
 )
@@ -57,13 +60,13 @@ Foam::Engelund::Engelund
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::Engelund::~Engelund()
+Foam::sedInterFoam::Engelund::~Engelund()
 {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField> Foam::Engelund::K
+Foam::tmp<Foam::volScalarField> Foam::sedInterFoam::Engelund::K
 (
     const volScalarField& Ur
 ) const

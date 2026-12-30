@@ -29,7 +29,7 @@ License
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::phaseModel::phaseModel
+Foam::sedInterFoam::phaseModel::phaseModel
 (
     const fvMesh& mesh,
     const dictionary& transportProperties,
@@ -206,22 +206,23 @@ Foam::phaseModel::phaseModel
 }
 
 
-Foam::autoPtr<Foam::phaseModel> Foam::phaseModel::New
+Foam::autoPtr<Foam::sedInterFoam::phaseModel>
+Foam::sedInterFoam::phaseModel::New
 (
     const fvMesh& mesh,
     const dictionary& transportProperties,
     const word& phaseName
 )
 {
-    return autoPtr<phaseModel>
+    return Foam::autoPtr<Foam::sedInterFoam::phaseModel>
     (
-        new phaseModel(mesh, transportProperties, phaseName)
+        new Foam::sedInterFoam::phaseModel(mesh, transportProperties, phaseName)
     );
 }
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::phaseModel::~phaseModel()
+Foam::sedInterFoam::phaseModel::~phaseModel()
 {}
 
 

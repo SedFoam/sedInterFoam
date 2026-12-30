@@ -30,6 +30,8 @@ License
 
 namespace Foam
 {
+namespace sedInterFoam
+{
     defineTypeNameAndDebug(GidaspowErgunWenYu, 0);
 
     addToRunTimeSelectionTable
@@ -39,14 +41,15 @@ namespace Foam
         dictionary
     );
 }
+}
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-Foam::GidaspowErgunWenYu::GidaspowErgunWenYu
+Foam::sedInterFoam::GidaspowErgunWenYu::GidaspowErgunWenYu
 (
     const dictionary& interfaceDict,
-    const phaseModel& phases,
+    const Foam::sedInterFoam::phaseModel& phases,
     const volScalarField& rhof,
     const volScalarField& nuf
 )
@@ -57,13 +60,13 @@ Foam::GidaspowErgunWenYu::GidaspowErgunWenYu
 
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
-Foam::GidaspowErgunWenYu::~GidaspowErgunWenYu()
+Foam::sedInterFoam::GidaspowErgunWenYu::~GidaspowErgunWenYu()
 {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::tmp<Foam::volScalarField> Foam::GidaspowErgunWenYu::K
+Foam::tmp<Foam::volScalarField> Foam::sedInterFoam::GidaspowErgunWenYu::K
 (
     const volScalarField& Ur
 ) const

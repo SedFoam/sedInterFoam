@@ -22,7 +22,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::dragModel
+    Foam::sedInterFoam::dragModel
 
 Description
 
@@ -32,8 +32,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef dragModel_H
-#define dragModel_H
+#ifndef Foam_sedInterFoam_dragModel_H
+#define Foam_sedInterFoam_dragModel_H
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -42,6 +42,8 @@ SourceFiles
 #include "runTimeSelectionTables.H"
 
 namespace Foam
+{
+namespace sedInterFoam
 {
 
 /*---------------------------------------------------------------------------*\
@@ -127,6 +129,7 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+} // End namespace sedInterFoam
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

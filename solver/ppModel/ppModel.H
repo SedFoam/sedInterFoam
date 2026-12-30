@@ -55,8 +55,8 @@ protected:
 
         const dictionary& ppDict_;
         const volScalarField& alphas_;
-        const phaseModel& phases_;
-        const phaseModel& phasew_;
+        const Foam::sedInterFoam::phaseModel& phases_;
+        const Foam::sedInterFoam::phaseModel& phasew_;
 
 
 public:
@@ -74,8 +74,8 @@ public:
             dictionary,
             (
                 const dictionary& ppDict,
-                const phaseModel& phases,
-                const phaseModel& phasew
+                const Foam::sedInterFoam::phaseModel& phases,
+                const Foam::sedInterFoam::phaseModel& phasew
             ),
             (ppDict, phases, phasew)
         );
@@ -86,8 +86,8 @@ public:
         ppModel
         (
             const dictionary& ppDict,
-            const phaseModel& phases,
-            const phaseModel& phasew
+            const Foam::sedInterFoam::phaseModel& phases,
+            const Foam::sedInterFoam::phaseModel& phasew
         );
 
 
@@ -100,8 +100,8 @@ public:
         static autoPtr<ppModel> New
         (
             const dictionary& ppDict,
-            const phaseModel& phases,
-            const phaseModel& phasew
+            const Foam::sedInterFoam::phaseModel& phases,
+            const Foam::sedInterFoam::phaseModel& phasew
         );
 
 

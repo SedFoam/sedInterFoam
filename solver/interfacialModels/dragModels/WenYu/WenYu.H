@@ -22,7 +22,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::WenYu
+    Foam::sedInterFoam::WenYu
 
 Description
     H, Enwald, E. Peirano, A-E Almstedt
@@ -45,14 +45,16 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef WenYu_H
-#define WenYu_H
+#ifndef Foam_sedInterFoam_WenYu_H
+#define Foam_sedInterFoam_WenYu_H
 
 #include "dragModel.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
+{
+namespace sedInterFoam
 {
 
 /*---------------------------------------------------------------------------*\
@@ -94,6 +96,7 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+} // End namespace sedInterFoam
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

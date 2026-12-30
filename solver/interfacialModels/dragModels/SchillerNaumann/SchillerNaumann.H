@@ -22,7 +22,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::SchillerNaumann
+    Foam::sedInterFoam::SchillerNaumann
 
 Description
 
@@ -31,14 +31,16 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef SchillerNaumann_H
-#define SchillerNaumann_H
+#ifndef Foam_sedInterFoam_SchillerNaumann_H
+#define Foam_sedInterFoam_SchillerNaumann_H
 
 #include "dragModel.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
+{
+namespace sedInterFoam
 {
 
 /*---------------------------------------------------------------------------*\
@@ -80,6 +82,7 @@ public:
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+} // End namespace sedInterFoam
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

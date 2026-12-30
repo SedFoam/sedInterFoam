@@ -186,21 +186,24 @@ dimensionedScalar nuMaxExp
 );
 // Initialize phase a and b variables
 
-autoPtr<phaseModel> phases = phaseModel::New
+autoPtr<Foam::sedInterFoam::phaseModel> phases =
+    Foam::sedInterFoam::phaseModel::New
 (
     mesh,
     transportProperties,
     "solid"
 );
 
-autoPtr<phaseModel> phasew = phaseModel::New
+autoPtr<Foam::sedInterFoam::phaseModel> phasew =
+    Foam::sedInterFoam::phaseModel::New
 (
     mesh,
     transportProperties,
     "water"
 );
 
-autoPtr<phaseModel> phaseg = phaseModel::New
+autoPtr<Foam::sedInterFoam::phaseModel> phaseg =
+    Foam::sedInterFoam::phaseModel::New
 (
     mesh,
     transportProperties,

@@ -40,8 +40,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef kineticTheoryModel_H
-#define kineticTheoryModel_H
+#ifndef Foam_sedInterFoam_kineticTheoryModel_H
+#define Foam_sedInterFoam_kineticTheoryModel_H
 
 #include "dragModel.H"
 #include "phaseModel.H"
@@ -64,13 +64,13 @@ class kineticTheoryModel
 {
     // Private dsta
 
-        const phaseModel& phases_;
+        const Foam::sedInterFoam::phaseModel& phases_;
         const volVectorField& Us_;
         const volVectorField& Uf_;
         const volScalarField& alphas_;
         const surfaceScalarField& phis_;
 
-        const dragModel& drags_;
+        const Foam::sedInterFoam::dragModel& drags_;
 
         const dimensionedScalar& rhos_;
         const dimensionedScalar& ds_;
@@ -171,9 +171,9 @@ public:
         //- Construct from components
         kineticTheoryModel
         (
-            const phaseModel& phases,
+            const Foam::sedInterFoam::phaseModel& phases,
             const volVectorField& Uf,
-            const dragModel& drags
+            const Foam::sedInterFoam::dragModel& drags
         );
 
 
