@@ -1,0 +1,84 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSchemes;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+ddtSchemes
+{
+    default         Euler;
+}
+
+gradSchemes
+{
+    default         Gauss linear;
+}
+
+divSchemes
+{
+    default         none;
+// alphaEqn
+    div(phi,gamma) Gauss vanLeer;
+    div(phir,gamma) Gauss linear;
+    // The sediment volume fraction must stay strictly bounded: an
+    // undershoot below zero is clipped by the solver (alphas.max(0)), which
+    // creates sediment out of nothing, and the spurious sand then feeds a
+    // dilute layer whose growth is exponential (0.5 %/s of the bed mass, and
+    // accelerating).  limitedLinear01 limits the normalised variable to
+    // [0, 1], so the clipping never triggers; with it sum(alpha.solid*V) is
+    // conserved to 1e-6 over the whole run.  vanLeer looks harmless but is
+    // not bounded for this equation.
+    div(phi,alphas) Gauss limitedLinear01 1;
+    div(phir,alphas) Gauss limitedLinear01 1;
+    div(U.fluid) Gauss linear;
+// UEqn
+    div(phi.solid,U.solid) Gauss linearUpwind grad(U);
+    div(phi.fluid,U.fluid) Gauss linearUpwind grad(U);
+    div(rhoPhi,U) Gauss linearUpwind grad(U);
+    div(rhoPhi,U.fluid) Gauss linearUpwind grad(U);
+    div((rho*phif),Uf) Gauss linearUpwind grad(U);
+    div((rho*Rcs)) Gauss linear;
+    div(phiRs,Us) Gauss linear;
+    div((rho*phi.solid),U.solid) Gauss linearUpwind grad(U);
+    div((rhof*Rcf)) Gauss linear;
+    div(phiRf,Uf) Gauss linear;
+    div((muf*dev2(T(grad(U))))) Gauss linear;
+    div((interpolate(rhof)*phif),Uf) Gauss linear;
+// pEqn
+    div(phis,ps_new_value) Gauss linear;
+}
+
+laplacianSchemes
+{
+    default         Gauss linear corrected;
+}
+
+interpolationSchemes
+{
+    default  linear;
+}
+
+snGradSchemes
+{
+    default         corrected;
+}
+
+fluxRequired
+{
+    default         no;
+    alpha.solid;
+    gamma;
+    p_rgh;
+}
+
+// ************************************************************************* //

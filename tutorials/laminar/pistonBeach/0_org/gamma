@@ -1,0 +1,97 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      gamma;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 0 0 0 0];
+
+// gamma is the water/air indicator: 1 in the water column (including the
+// pore water of the bed, where alphaw = (1 - alphas)*gamma), 0 in the air.
+// Still water level at y = 0.75 m, i.e. 0.60 m of water above the flat bed.
+internalField   #codeStream
+{
+    codeInclude
+    #{
+        #include "fvCFD.H"
+    #};
+
+    codeOptions
+    #{
+        -I$(LIB_SRC)/finiteVolume/lnInclude \
+        -I$(LIB_SRC)/meshTools/lnInclude
+    #};
+    codeLibs
+    #{
+        -lfiniteVolume \
+        -lmeshTools
+    #};
+    code
+    #{
+        const IOdictionary& d = static_cast<const IOdictionary&>(dict);
+        const fvMesh& mesh = refCast<const fvMesh>(d.db());
+        scalarField gammaField(mesh.nCells(), 0);
+
+        forAll(mesh.C(), i)
+        {
+            const scalar y = mesh.C()[i].y();
+
+            // Smooth free surface over ~2 cells (dy = 0.02 m).
+            gammaField[i] = 0.5*(1.0 - tanh((y - 0.75)/0.02));
+        }
+
+        gammaField.writeEntry("", os);
+    #};
+};
+
+boundaryField
+{
+    piston
+    {
+        type            zeroGradient;
+    }
+
+    flumeFloor
+    {
+        type            zeroGradient;
+    }
+
+    beachToe
+    {
+        type            zeroGradient;
+    }
+
+    lowerWall
+    {
+        type            zeroGradient;
+    }
+
+    rightWall
+    {
+        type            zeroGradient;
+    }
+
+    atmosphere
+    {
+        type            inletOutlet;
+        inletValue      uniform 0;
+        value           uniform 0;
+    }
+
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

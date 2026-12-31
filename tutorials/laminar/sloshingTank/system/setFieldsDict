@@ -1,0 +1,38 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      setFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+defaultFieldValues
+(
+    volScalarFieldValue gamma 0
+    volScalarFieldValue alpha.solid 0
+);
+
+regions
+(
+    boxToCell
+    {
+        // The top of the box is on a face (cells of 0.02 m).  At y = 0.25, the
+        // centre of a row of cells, rounding decides which cells are filled.
+        box (0 0 -1) (1 0.26 1);
+        fieldValues
+        (
+            volScalarFieldValue gamma 1
+        );
+    }
+);
+
+
+// ************************************************************************* //

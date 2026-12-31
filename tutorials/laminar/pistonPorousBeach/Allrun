@@ -1,0 +1,33 @@
+#!/bin/bash
+#------------------------------------------------------------------------------
+# Run this tutorial case. Exits non-zero as soon as a step fails, so that the
+# CI job fails when the solver crashes.
+#
+# The simulation length can be shortened for CI by using a controlDict_CI file:
+#     cp -f system/controlDict_CI system/controlDict
+#
+# Pass -parallel to run on the subdomains of system/decomposeParDict.
+#------------------------------------------------------------------------------
+cd "${0%/*}" || exit 1
+
+. "$WM_PROJECT_DIR/bin/tools/RunFunctions"
+
+set -e
+
+# Initial time directory
+rm -rf 0
+cp -r 0_org 0
+
+runApplication blockMesh
+# cellZone of the porous beach, used by system/fvOptions
+runApplication topoSet
+runApplication setFields
+
+if [ "$1" = "-parallel" ]
+then
+    runApplication decomposePar
+    runParallel sedInterFoam
+    runApplication reconstructPar
+else
+    runApplication sedInterFoam
+fi

@@ -46,6 +46,24 @@ wave features compiled out (see `solver/Make/options`). The Continuous
 Integration recipe (`.github/workflows/build.yml`) documents a known-good
 build order. See `docs/CHANGELOG.md` for the revision history.
 
+### Side by side with sedFoam
+
+sedInterFoam and sedFoam can be installed in the same user directory: their
+libraries have different names. Up to v2412, both installed a different
+`libtwoPhaseModel.so`, and the last one compiled replaced the other. If you
+compiled such a version of sedInterFoam, run `./Allwmake` again in sedFoam once,
+after updating sedInterFoam.
+
+To keep sedInterFoam in its own directory instead:
+
+```bash
+./Allwmake -prefix=$HOME/OpenFOAM/sedInterFoam
+export PATH=$HOME/OpenFOAM/sedInterFoam/bin:$PATH
+export LD_LIBRARY_PATH=$HOME/OpenFOAM/sedInterFoam/lib:$LD_LIBRARY_PATH
+```
+
+`ldd $(which sedInterFoam)` lists the libraries that are loaded.
+
 ## Tutorials
 
 | Case | Physics | External tools | In CI |
@@ -54,6 +72,12 @@ build order. See `docs/CHANGELOG.md` for the revision history.
 | `laminar/1DBedLoad` | 1D bed load, laminar | — | **yes** |
 | `laminar/1DSedim` | 1D sedimentation column | — | **yes** |
 | `RAS/1DSheetFlow` | 1D sheet flow, RANS | — | **yes** |
+| `laminar/sloshingTank` | 2D sloshing tank, moving mesh | — | **yes** |
+| `laminar/mixerAMI2D` | 2D stirred tank, rotating AMI | — | **yes** |
+| `laminar/pistonBeach` | piston wave maker over an erodible, submerged beach | — | **yes** |
+| `laminar/pistonPorousBeach` | piston wave maker and porous beach (`fvOptions`), no sediment | — | **yes** |
+| `laminar/pistonBeachBreaking` | wave breaking over a submerged sand beach | — | no |
+| `laminar/pistonBeachRunup` | wave breaking and run-up on an emerged sand beach | — | no |
 | `RAS/Grilli2017` | submarine landslide and wave (1D, then 2D) | — | no |
 | `RAS/Sumer2011` | 2D sheet flow, RANS, waves | swak4Foam, waves2Foam | no |
 | `LES/Sumer2011` | 3D sheet flow, LES, waves | swak4Foam, waves2Foam | no |

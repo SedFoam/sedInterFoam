@@ -64,6 +64,11 @@ License
     // PIMPLE algorithm loop
     while (pimple.correct())
     {
+        // The pressure-velocity coupling works on absolute fluxes (no-op on a
+        // static mesh). They are made relative again at the end of the loop.
+        fvc::makeAbsolute(phis, Us);
+        fvc::makeAbsolute(phif, Uf);
+
         volVectorField HsbyA(constrainHbyA(rUsA*UsEqn.H(), Us, p_rgh));
         volVectorField HfbyA(constrainHbyA(rUfA*UfEqn.H(), Uf, p_rgh));
 
@@ -196,7 +201,12 @@ License
             alphasf*rUsAf + alphaff*rUfAf
         );
 
-        // Update the fixedFluxPressure BCs to ensure flux consistency
+        // Update the fixedFluxPressure BCs to ensure flux consistency.
+        // Both phase fluxes must be subtracted (mixture wall flux =
+        // alphas*phi_s + alphaf*phi_f): on a moving wall this is essential,
+        // otherwise the wall velocity leaks into the pressure BC and drives a
+        // spurious wall-normal flow. On a static wall Us = Uf = 0 and the
+        // expression is unchanged.
         setSnGrad<fixedFluxPressureFvPatchScalarField>
         (
             p_rgh.boundaryFieldRef(),
@@ -304,5 +314,13 @@ License
     Uw.correctBoundaryConditions();
     Ug = Uf;
     Ug.correctBoundaryConditions();
+
+    // Make the fluxes relative to the mesh motion for use in the
+    // transport equations on the next time step. On a static mesh
+    // fvc::makeRelative is a no-op. Note that UsUfLimiter.H (InitFreeze)
+    // recomputes phis and phi in absolute form, hence this must stay after it.
+    fvc::makeRelative(phi, U);
+    fvc::makeRelative(phis, Us);
+    fvc::makeRelative(phif, Uf);
     }
 }

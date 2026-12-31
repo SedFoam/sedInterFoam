@@ -1,0 +1,65 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvOptions;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Porous beach: Darcy-Forchheimer drag in the cellZone built by topoSet,
+//     S = -(mu d + rho |U|/2 f) U .
+//
+// The source must target U.fluid, the velocity solved by sedInterFoam.  With
+// "UNames (U);" (interFoam) it would never be used: the log then contains
+//     Source porousBeach defined for field U but never used
+// and the beach is absent from the simulation.
+//
+// Coefficients from the Ergun law for a rubble of diameter D = 2 cm and
+// porosity n = 0.45 (U is the superficial velocity):
+//     d = 150 (1 - n)^2/(n^3 D^2)  = 1.2e6 1/m2
+//     f = 2 x 1.75 (1 - n)/(n^3 D) = 1.1e3 1/m
+// Set "active no;" to remove the beach: the wave is then fully reflected by
+// the end wall.
+porousBeach
+{
+    type            explicitPorositySource;
+    active          yes;
+
+    explicitPorositySourceCoeffs
+    {
+        selectionMode   cellZone;
+        cellZone        porousBeach;
+
+        UNames          (U.fluid);
+
+        type            DarcyForchheimer;
+
+        DarcyForchheimerCoeffs
+        {
+            d   (1.2e6 1.2e6 1.2e6);
+            f   (1.1e3 1.1e3 1.1e3);
+
+            coordinateSystem
+            {
+                type    cartesian;
+                origin  (0 0 0);
+                rotation
+                {
+                    type    axes;
+                    e1      (1 0 0);
+                    e2      (0 1 0);
+                }
+            }
+        }
+    }
+}
+
+// ************************************************************************* //

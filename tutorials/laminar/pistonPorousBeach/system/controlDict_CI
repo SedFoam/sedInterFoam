@@ -1,0 +1,97 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     sedInterFoam;
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+// Short run for the CI, with a fixed time step so that it ends exactly on
+// endTime.
+endTime         0.05;
+
+deltaT          0.001;
+
+writeControl    runTime;
+
+writeInterval   0.05;
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+writePrecision  6;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable on;
+
+adjustTimeStep  off;
+
+maxCo           0.5;
+
+maxAlphaCo      0.5;
+
+// 1/600 of the wave period: a larger time step damps the wave (Euler scheme)
+maxDeltaT       0.0025;
+
+functions
+{
+    // Free-surface elevation along the flume, used by plotReflection.py
+    gauges
+    {
+        type            interfaceHeight;
+        libs            (fieldFunctionObjects);
+        alpha           gamma;      // water fraction of the carrier phase
+        locations
+        (
+            (1.50 0 0.025)
+            (1.75 0 0.025)
+            (2.00 0 0.025)
+            (2.25 0 0.025)
+            (2.50 0 0.025)
+            (2.75 0 0.025)
+            (3.00 0 0.025)
+            (3.25 0 0.025)
+            (3.50 0 0.025)
+            (3.75 0 0.025)
+            (4.00 0 0.025)
+        );
+        writeControl    timeStep;
+        writeInterval   10;
+    }
+
+    // Volume of water (m3), conserved by a closed flume with a moving piston
+    waterVolume
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        operation       volIntegrate;
+        regionType      all;
+        fields          (alpha.water);
+        writeFields     false;
+        log             false;
+        writeControl    timeStep;
+        writeInterval   10;
+    }
+}
+
+// ************************************************************************* //

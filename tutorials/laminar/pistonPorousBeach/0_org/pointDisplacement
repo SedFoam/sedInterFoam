@@ -1,0 +1,53 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       pointVectorField;
+    object      pointDisplacement;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 0 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    piston
+    {
+        // x_p(t) = a sin(omega t), T = 1.5 s.  Linear wave-maker theory:
+        //     H = 2 a m1,  m1 = 2 (cosh(2kh) - 1)/(sinh(2kh) + 2kh)
+        // h = 0.30 m, T = 1.5 s -> L = 2.34 m, kh = 0.805, m1 = 0.798,
+        // hence a = 0.025 m for H = 4 cm.
+        type            oscillatingDisplacement;
+        amplitude       (0.025 0 0);
+        omega           4.18879;
+        value           uniform (0 0 0);
+    }
+    bottom
+    {
+        type            zeroGradient;
+    }
+    endWall
+    {
+        type            fixedValue;
+        value           uniform (0 0 0);
+    }
+    atmosphere
+    {
+        type            zeroGradient;
+    }
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

@@ -41,6 +41,7 @@ Date
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
+#include "dynamicFvMesh.H"
 #include "singlePhaseTransportModel.H"
 #include "sedIncompressibleTurbulenceModel.H"
 #include "unitConversion.H"
@@ -69,6 +70,7 @@ Date
 #include "pimpleControl.H"
 #include "fvOptions.H"
 #include "fixedValueFvsPatchFields.H"
+#include "CorrectPhi.H"
 //#include "IOMRFZoneList.H"
 //#include "IOMRFZoneList.H"
 
@@ -79,8 +81,8 @@ int main(int argc, char *argv[])
  //   #include "postProcess.H"
     #include "setRootCase.H"
     #include "createTime.H"
-    #include "createMesh.H"
-    #include "createControl.H"
+    #include "createDynamicFvMesh.H"
+    #include "createDyMControls.H"
 
     #include "readGravity.H"
 #ifdef WITH_WAVES2FOAM
@@ -91,7 +93,6 @@ int main(int argc, char *argv[])
     #include "createFvOptions.H"
 
     #include "initContinuityErrs.H"
-    #include "createTimeControls.H"
     #include "CourantNo.H"
     #include "setInitialDeltaT.H"
     #include "createFavreAveraging.H"
@@ -170,9 +171,24 @@ int main(int argc, char *argv[])
 
     while (runTime.run())
     {
+        #include "readDyMControls.H"
         #include "readTwoPhaseEulerFoamControls.H"
         #include "CourantNos.H"
         #include "alphaCourantNo.H"
+
+        // The fluxes are stored relative to the mesh motion. Make them absolute
+        // before the time is incremented: the mesh flux is reset to zero with
+        // the new time index, and the old-time fluxes used by fvc::ddtCorr must
+        // be absolute. No-op on a static mesh.
+        // Without correctPhi, phi is not rebuilt after the mesh motion: it is
+        // kept relative, so that no flux crosses the moving walls.
+        if (correctPhi)
+        {
+            fvc::makeAbsolute(phi, U);
+        }
+        fvc::makeAbsolute(phis, Us);
+        fvc::makeAbsolute(phif, Uf);
+
         #include "setDeltaT.H"
 
         runTime++;
@@ -184,6 +200,72 @@ int main(int argc, char *argv[])
 //      Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())
         {
+//          Do any mesh changes
+            if (pimple.firstIter() || moveMeshOuterCorrectors)
+            {
+                if (not pimple.firstIter())
+                {
+                    // Relative to the motion of the previous outer iteration
+                    if (correctPhi)
+                    {
+                        fvc::makeAbsolute(phi, U);
+                    }
+                    fvc::makeAbsolute(phis, Us);
+                    fvc::makeAbsolute(phif, Uf);
+                }
+
+                mesh.controlledUpdate();
+
+                if (mesh.changing())
+                {
+                    // Recalculate the gravity potential on the updated mesh
+                    gh = gravity & mesh.C();
+                    ghf = gravity & mesh.Cf();
+#ifdef WITH_WAVES2FOAM
+                    if (waves)
+                    {
+                        gh = gravity & (mesh.C() - referencePoint);
+                        ghf = gravity & (mesh.Cf() - referencePoint);
+                    }
+#endif
+                    if (correctPhi)
+                    {
+                        // Re-evaluate the wall velocities of the phase fields
+                        // onto the updated mesh. U is a derived mixture field
+                        // (calculated-typed walls: it does not re-evaluate its
+                        // boundary values by itself), whereas Us and Uf carry
+                        // the physical velocity boundary conditions
+                        // (movingWallVelocity), so they must be updated before
+                        // reconstructing the absolute flux on the new mesh.
+                        Us.correctBoundaryConditions();
+                        Uf.correctBoundaryConditions();
+                        U = alphas*Us + alphaf*Uf;
+                        U.correctBoundaryConditions();
+
+                        // Calculate absolute flux from the mapped velocity
+                        // (the mesh surface fluxes are not conserved across a
+                        // topology change)
+                        phi = fvc::flux(U);
+
+                        #include "correctPhi.H"
+                    }
+
+                    if (checkMeshCourantNo)
+                    {
+                        #include "meshCourantNo.H"
+                    }
+                }
+
+                // Make the fluxes relative to the mesh motion of this time
+                // step, for the transport equations. No-op on a static mesh.
+                if (correctPhi)
+                {
+                    fvc::makeRelative(phi, U);
+                }
+                fvc::makeRelative(phis, Us);
+                fvc::makeRelative(phif, Uf);
+            }
+
 //          Solve for mass conservation equations
             #include "gammaEqn.H"
 

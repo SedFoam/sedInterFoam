@@ -1,0 +1,46 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// cellZone of the porous beach: the wedge below the 1:8 slope
+//     y = (x - 4.4)/8,
+// which crosses the still water level at x = 6.8 m.
+actions
+(
+    {
+        name    porousBeach;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        box     (4.4 0 -1) (8 0.45 1);
+    }
+    {
+        name    porousBeach;
+        type    cellSet;
+        action  subset;
+        source  clipPlaneToCell;
+        point   (4.4 0 0);
+        normal  (0.125 -1 0);
+    }
+    {
+        name    porousBeach;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+        set     porousBeach;
+    }
+);
+
+// ************************************************************************* //

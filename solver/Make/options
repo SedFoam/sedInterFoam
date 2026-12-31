@@ -19,6 +19,7 @@ EXE_INC = \
     -I$(LIB_SRC)/finiteVolume/lnInclude \
     -I$(LIB_SRC)/meshTools/lnInclude \
     -I$(LIB_SRC)/sampling/lnInclude \
+    -I$(LIB_SRC)/dynamicFvMesh/lnInclude \
     -I../TurbulenceModels/turbulenceModels/lnInclude \
     -IkineticTheoryModels/lnInclude \
     -IgranularRheologyModels/lnInclude \
@@ -57,6 +58,9 @@ EXE_LIBS = \
     -linterfaceProperties \
     -lincompressibleTurbulenceModels \
     -ltwoPhaseInterTurbulenceModels \
+    -ldynamicFvMesh \
+    -ldynamicMesh \
+    -lfvMotionSolvers \
 
 ifneq ($(strip $(WAVES_SRC)),)
 EXE_LIBS += \

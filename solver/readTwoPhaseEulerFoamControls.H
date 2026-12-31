@@ -22,7 +22,6 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 \*---------------------------------------------------------------------------*/
-#include "readTimeControls.H"
 
 int nGammaCorr(pimple.dict().get<int>("nGammaCorr"));
 int nAlphasCorr(pimple.dict().get<int>("nAlphasCorr"));

@@ -26,7 +26,9 @@ License
 {
     scalar UrCoNum = 0.5*gMax
     (
-        fvc::surfaceSum(mag(phisclip - phif))().internalField()/mesh.V().field()
+        // phisclip is an absolute flux (see UsUfLimiter.H)
+        fvc::surfaceSum(mag(phisclip - fvc::absolute(phif, Uf)))()
+       .internalField()/mesh.V().field()
     )*runTime.deltaTValue();
 
     Info<< "Max Ur Courant Number = " << UrCoNum << endl;

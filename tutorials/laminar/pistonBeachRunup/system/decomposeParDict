@@ -1,0 +1,65 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      decomposeParDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// 4 subdomains along the flume: the case is a 2D slice (one cell thick
+// between the empty frontAndBack patches), so only x can be split.  That
+// leaves 5400 cells per rank; set n to (8 1 1) or (16 1 1) on a bigger
+// machine, 'simple' then cuts the mesh into thinner contiguous slabs.
+//
+// The motion solver reads its diffusivity from constant/motionDiffusivity, a
+// surfaceScalarField built by #codeStream.  Since v2506 decomposePar does not
+// copy constant/ into the processor directories unless asked to, this case
+// must be decomposed with
+//     decomposePar -constant
+// otherwise the ranks stop with
+//     cannot find file ".../processor0/constant/motionDiffusivity"
+// (see tutorials/README.md).
+
+numberOfSubdomains 4;
+
+method          simple;
+//method          scotch;
+
+simpleCoeffs
+{
+    n               (4 1 1);
+    delta           0.001;
+}
+
+hierarchicalCoeffs
+{
+    n               ( 1 1 1 );
+    delta           0.001;
+    order           xyz;
+}
+
+metisCoeffs
+{
+    processorWeights ( 1 1 1 1 );
+}
+
+manualCoeffs
+{
+    dataFile        "";
+}
+
+distributed     no;
+
+roots           ( );
+
+
+// ************************************************************************* //

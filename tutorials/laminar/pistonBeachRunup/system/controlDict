@@ -1,0 +1,78 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     sedInterFoam;
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+// 11.5 s = 8 full runup cycles.  The run is also stable up to 14 s, the longest
+// time tested.
+endTime         11.5;
+
+deltaT          0.001;
+
+// adjustable: the time step is shortened so that the solution does not step
+// over a write time, which keeps the output close to 0.5, 1.0, 1.5, ... (with
+// runTime the writes would follow the last time step instead).
+writeControl    adjustable;
+
+writeInterval   0.5;
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+writePrecision  6;
+
+writeCompression uncompressed;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable on;
+
+adjustTimeStep  on;
+
+// Tested up to 14 s with 0.25 and 0.5.
+maxCo           0.25;
+
+maxAlphaCo      0.5;
+
+maxDeltaT       0.005;
+
+// Volumes of water and sand (m3): both must stay nearly constant
+functions
+{
+    volumes
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        operation       volIntegrate;
+        regionType      all;
+        fields          (alpha.water alpha.solid);
+        writeFields     false;
+        log             false;
+        writeControl    timeStep;
+        writeInterval   10;
+    }
+}
+
+// ************************************************************************* //

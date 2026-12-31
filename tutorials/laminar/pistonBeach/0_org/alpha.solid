@@ -1,0 +1,188 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\    /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      alpha.solid;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 0 0 0 0];
+
+// The sediment fills the last 5 m of the flume only, from the toe at
+// x = 15 m (where its surface is level with the flume floor,
+// y = 0.16 m) up a 1:8 slope to y = 0.46 m at x = 17.4 m and a flat crest up
+// to the outlet wall.  Upstream of x = 15 m the flume floor is rigid and the
+// flow is single-phase, as in a real wave flume where the paddle works over a
+// solid floor.  The bed is initialised at its dense hydrostatic-equilibrium
+// packing (alpha.solid between 0.605 just below the bed surface and 0.618 in
+// the deepest cell; see the code below) and 0 in the water column.
+//
+// The sand stays away from the paddle because the sediment is carried by the
+// flow, not by the mesh: the mesh is static from x = 1.5 m on (see
+// constant/motionDiffusivity), so a moving wall touching the bed would push
+// the sand into the fixed cells in front of it, alpha.solid would reach
+// alphasMax and the Johnson-Jackson contact pressure would diverge.  Fifteen
+// metres of rigid floor keep the paddle and the beach apart.
+//
+// The beach is deliberately submerged: it keeps 0.29 m of water above the
+// crest (y = 0.46 m) under the still water level (y = 0.75 m).  Two reasons:
+//
+//   * the beach is always under water; pistonBeachRunup is the case with an
+//     emerged beach.
+//   * with 0.29 m of water above the crest, the wave shoals on the 1:8 slope
+//     without breaking: it arrives with H = 8.5 cm, i.e. H/h = 0.3, below the
+//     breaking limit of about 0.5.
+internalField   #codeStream
+{
+    codeInclude
+    #{
+        #include "fvCFD.H"
+    #};
+
+    codeOptions
+    #{
+        -I$(LIB_SRC)/finiteVolume/lnInclude \
+        -I$(LIB_SRC)/meshTools/lnInclude
+    #};
+
+    codeLibs
+    #{
+        -lfiniteVolume \
+        -lmeshTools
+    #};
+
+    code
+    #{
+        const IOdictionary& d = static_cast<const IOdictionary&>(dict);
+        const fvMesh& mesh = refCast<const fvMesh>(d.db());
+        scalarField alphas(mesh.nCells(), 0);
+
+        // Dense sand bed in hydrostatic equilibrium.
+        //
+        // For a saturated bed the Johnson-Jackson contact pressure balances
+        // the buoyant weight of the sediment column above each cell,
+        //     pff(a) = Fr (a - aMin)^3 / (aMax - a)^5
+        //            = aRef (rhoS - rhoW) g (yBed - y),
+        // and this relation is inverted for a by bisection.  The result is a
+        // dense bed (a = 0.605 just below the surface to 0.618 at the bottom),
+        // the equilibrium packing of sand (rhoS = 2650 kg/m3, d = 0.5 mm).  A
+        // loose a = 0.5 bed would instead compact at the settling velocity of
+        // sand, reach alphasMax and make the contact pressure singular.
+        const scalar rhoS = 2650.0;
+        const scalar rhoW = 1000.0;
+        const scalar gMag = 9.81;
+        const scalar Fr = 0.05;
+        const scalar aMin = 0.57;
+        const scalar aMax = 0.635;
+        // Mean packing used to integrate the buoyant weight of the column.
+        const scalar aRef = 0.60;
+
+        forAll(mesh.C(), i)
+        {
+            const scalar x = mesh.C()[i].x();
+            const scalar y = mesh.C()[i].y();
+
+            // Bed surface: the flume floor is rigid (no sediment) up to
+            // x = 15 m, then the beach rises as a 1:8 slope (0.30 m over
+            // 2.4 m) from y = 0.16 m to y = 0.46 m and stays flat (0.29 m of
+            // water) up to the outlet wall.  Only the beach is erodible.
+            //
+            // The sand rests on the flume bottom and on the beach toe (the
+            // vertical wall at x = 15 m below y = 0.16 m, see
+            // system/blockMeshDict), so its upstream face is supported: a sand
+            // slope ending on an open vertical face slides downstream and the
+            // bed mass grows by about 1 % per second, which ends in a
+            // contact-pressure blow-up after roughly 2 s.
+            //
+            // The beach toe is placed on the cell FACE y = 0.16 m, and the
+            // crest on the face y = 0.46 m, on purpose: a flat surface falling
+            // exactly on a cell centre (y = 0.15 m, y = 0.45 m) leaves the
+            // first bed cell either empty or half filled depending on the
+            // round-off of (yBed - y) == 0, and the solver then slowly packs
+            // that cell (the same drift).  The sloping part cannot follow the
+            // faces: it cuts a few surface cells, which stay loose (the
+            // Johnson-Jackson pressure vanishes below a = 0.57).
+            scalar yBed = 0.16;
+            if (x > 15.0)
+            {
+                yBed = min(0.16 + (x - 15.0)/8.0, 0.46);
+            }
+
+            const scalar depth = yBed - y;
+            if (depth <= 0)
+            {
+                continue;
+            }
+
+            const scalar P = aRef*(rhoS - rhoW)*gMag*depth;
+
+            scalar lo = aMin + 1.0e-6;
+            scalar hi = aMax - 1.0e-4;
+            for (int it = 0; it < 80; it++)
+            {
+                const scalar mid = 0.5*(lo + hi);
+                if (Fr*pow(mid - aMin, 3)/pow(aMax - mid, 5) < P)
+                {
+                    lo = mid;
+                }
+                else
+                {
+                    hi = mid;
+                }
+            }
+            alphas[i] = 0.5*(lo + hi);
+        }
+
+        alphas.writeEntry("", os);
+    #};
+};
+
+boundaryField
+{
+    piston
+    {
+        type            zeroGradient;
+    }
+
+    flumeFloor
+    {
+        type            zeroGradient;
+    }
+
+    beachToe
+    {
+        type            zeroGradient;
+    }
+
+    lowerWall
+    {
+        type            zeroGradient;
+    }
+
+    rightWall
+    {
+        type            zeroGradient;
+    }
+
+    atmosphere
+    {
+        type            inletOutlet;
+        inletValue      uniform 0;
+        value           uniform 0;
+    }
+
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

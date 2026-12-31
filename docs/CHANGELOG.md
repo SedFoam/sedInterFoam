@@ -11,9 +11,8 @@ Revision history of the sedInterFoam solver and repository.
   `-gh*grad(rhof)`. The term was only in the fluid; it is now also in
   `phiDrags` (`pU/pEqn.H`). It is zero away from the water/air interface.
   Without it, the sand was lifted at the water table.
-- **Added mass**: the factor of the fluid is now consistent with the one of the
-  sand (`1 + Cvm*rhos*alphas/rhof`), and `DDtU` is updated at every PIMPLE
-  iteration when `Cvm` is not zero.
+- **Added mass**: `DDtU` is updated at every PIMPLE iteration when `Cvm` is not
+  zero.
 - **`alphafSmall`** (`transportProperties`, default 1e-6) protects the divisions
   by `alphaf`.
 - **`alphasPlasticMin` and `alphasPlasticMax`** (`granularRheologyProperties`,
@@ -25,9 +24,32 @@ Revision history of the sedInterFoam solver and repository.
   theory with granular rheology, negative `SUS` or `Cvm`, `alphasSmall` or
   `alphafSmall` not positive, `alphasMax >= 1`.
 - The face-centred variant (`solver/pUf`, switch `faceMomentum`) is removed.
+- **Moving mesh**: mesh motion and deformation, sliding interfaces (AMI) with
+  topology changes. The mesh is described in `constant/dynamicMeshDict`; without
+  this file it is static and the results are unchanged. `correctPhi`,
+  `checkMeshCourantNo` and `moveMeshOuterCorrectors` are read in the `PIMPLE`
+  dictionary of `system/fvSolution`.
+- **Absolute and relative fluxes.** `phi`, `phis` and `phif` are stored relative
+  to the mesh motion, for the transport equations. The pressure equation and
+  `fvc::ddtCorr` use absolute fluxes, and every divergence of a velocity is
+  `fvc::div(fvc::absolute(phi, U))`: otherwise water is created or destroyed in
+  the cells squeezed by a moving wall. `phi` is only converted with
+  `correctPhi yes`.
+- **`fvOptions` on the fluid momentum**: a source with `UNames (U.fluid);` is now
+  applied (porous beach, for instance). It was ignored.
 
 ### Build, tests, tutorials
 
+- **Six tutorials with a moving mesh**: `sloshingTank`, `mixerAMI2D`,
+  `pistonBeach`, `pistonPorousBeach` (in the CI), `pistonBeachBreaking` and
+  `pistonBeachRunup`.
+- **`RAS/Sumer2011`: `maxCo` and `maxAlphaCo` 0.1** instead of 0.3, with which
+  the run diverges (#14).
+- **`libtwoPhaseModel.so` is renamed `libtwoPhaseSedInterModel.so`** (#12).
+  sedFoam installs a different library under the former name: the last solver
+  compiled broke the other one. Compile sedFoam again once if it was in this case.
+- **`./Allwmake -prefix=...` works without a previous installation**: the
+  libraries are now looked for in the directory where they are installed.
 - **waves2Foam made optional at compile time.** The wave-generation and
   relaxation zone code (`readWaveProperties.H`, `relaxationZone`, the `waves`
   switch, the `gh` redefinition with `referencePoint`, `relaxing.correct()`)
@@ -51,7 +73,7 @@ Revision history of the sedInterFoam solver and repository.
   documented, for bit-for-bit reproducibility (all 4 CI cases validated).
 - **`tutorials/Py/runAlltutorials.py` rewritten**: `subprocess.run(..., cwd=)`
   instead of cumulative `os.chdir`, actions `run`/`check`/`clean`, caseList
-  covering 7 tutorials, and the same assertions as the CI test job.
+  covering the tutorials, and the same assertions as the CI test job.
 - `.gitignore` added for OpenFOAM build and run artefacts; committed
   `__pycache__/*.pyc` files removed.
 - `TurbulenceModels/Allwmake`: dead `wallFunctions` block removed.

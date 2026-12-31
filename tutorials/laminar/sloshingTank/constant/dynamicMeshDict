@@ -1,0 +1,31 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Whole-domain rigid motion: the tank sways horizontally, which drives
+// a sloshing of the free surface. The mesh is morphed rigidly by the
+// solidBody motion solver (no topology change).
+dynamicFvMesh       dynamicMotionSolverFvMesh;
+
+motionSolver        solidBody;
+
+solidBodyMotionFunction oscillatingLinearMotion;
+
+CofG                (0.5 0.25 0.05);
+amplitude           (0.01 0 0);
+omega               2.0;
+
+
+// ************************************************************************* //

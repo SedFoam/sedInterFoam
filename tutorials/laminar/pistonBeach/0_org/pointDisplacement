@@ -1,0 +1,94 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\    /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       pointVectorField;
+    object      pointDisplacement;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 0 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    piston
+    {
+        // Sinusoidal piston wave maker, x_p(t) = a sin(omega t).
+        //
+        // Displacement amplitude a = H / (2 m1), where the piston transfer
+        // function is
+        //     m1 = 2 (cosh(2kh) - 1) / (sinh(2kh) + 2kh)
+        // For the 0.59 m of water at the piston (y = 0.16 m floor to the
+        // still water level at y = 0.75 m), T = 1.5 s and H = 0.10 m:
+        //     L = 2.976 m, kh = 1.2458, m1 = 1.197, a = 0.0418 m,
+        // and omega = 2*pi/T = 4.18879 rad/s.
+        //
+        // A sine starts at the mean position, so the displacement imposed at
+        // t = 0 is zero and the mesh moves at the physical piston velocity
+        // a*omega = 0.18 m/s from the very first step.  Do not use
+        // waveDisplacement here: its cosine starts the piston a = 4.18 cm
+        // away from the mesh written by blockMesh, so the wall jumps by a in
+        // the first time step (a/dt = 42 m/s), and that one-step mesh
+        // velocity is what actually destroys the bed.
+        type            oscillatingDisplacement;
+        amplitude       (0.0418 0 0);
+        omega           4.18879;
+        value           uniform (0 0 0);
+    }
+
+    flumeFloor
+    {
+        // Rigid flume floor from the paddle to the beach toe.  zeroGradient:
+        // the points follow the neighbouring cells, so the floor slides with
+        // the flume instead of being sheared against the moving piston.
+        type            zeroGradient;
+    }
+
+    beachToe
+    {
+        // Vertical face at the upstream end of the sand (x = 15 m, below
+        // y = 0.16 m).  The mesh does not move there (the diffusivity kills
+        // the piston displacement well before x = 1.5 m), so this face is
+        // static like the rest of the beach; zeroGradient simply keeps the
+        // face consistent with its (also static) neighbouring cells.
+        type            zeroGradient;
+    }
+
+    lowerWall
+    {
+        // zeroGradient: the bottom points follow the neighbouring cells, so
+        // the floor stays flat where the mesh moves (in the paddle buffer)
+        // instead of being sheared against a fixed wall.
+        type            zeroGradient;
+    }
+
+    rightWall
+    {
+        // The outlet wall is fixed: it anchors the displacement field, which
+        // is zero everywhere past the paddle buffer (x > 1.5 m), see
+        // constant/motionDiffusivity.
+        type            fixedValue;
+        value           uniform (0 0 0);
+    }
+
+    atmosphere
+    {
+        type            zeroGradient;
+    }
+
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

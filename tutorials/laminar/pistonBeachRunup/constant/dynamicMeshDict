@@ -1,0 +1,35 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// The inlet wall (patch "piston") oscillates horizontally in x.  The
+// displacement is spread over the mesh by a Laplacian motion solver, with the
+// diffusivity read from constant/motionDiffusivity: it is 1e-4 in the first
+// 1.5 m of the flume and 1 further downstream, so the piston stroke is
+// absorbed by a 30-cell buffer at the upstream end, so that the beach itself
+// does not move (see the header of constant/motionDiffusivity).  No topology
+// change: only mesh morphing.
+
+dynamicFvMesh       dynamicMotionSolverFvMesh;
+motionSolverLibs    (fvMotionSolvers);
+
+motionSolver        displacementLaplacian;
+
+displacementLaplacianCoeffs
+{
+    diffusivity     file "motionDiffusivity";
+}
+
+// ************************************************************************* //

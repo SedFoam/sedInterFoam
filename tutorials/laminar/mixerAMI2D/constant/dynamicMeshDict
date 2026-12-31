@@ -1,0 +1,39 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Rotor-stator mixing tank.  The inner cellZone (rotor) rotates rigidly
+// (plain morphing, no topological change inside the rotor).  The sliding
+// interface between the rotor and the static outer annulus is a cyclicAMI.
+//
+// dynamicMotionSolverFvMeshAMI is used instead of dynamicMotionSolverFvMesh
+// so that the AMI coupling is updated through a real topology change (the AMI
+// faces are split/re-created to follow the rotation): see
+// sedInterFoam/solver/README-LotF.md and the OpenFOAM case
+// mixerVesselAMI2D-topologyChange.
+dynamicFvMesh       dynamicMotionSolverFvMeshAMI;
+
+motionSolver        solidBody;
+
+cellZone            rotor;
+
+solidBodyMotionFunction  rotatingMotion;
+
+origin              (0 0 0);
+axis                (0 0 1);
+omega               6.2832;   // rad/s (~1 rotation per second)
+
+
+// ************************************************************************* //

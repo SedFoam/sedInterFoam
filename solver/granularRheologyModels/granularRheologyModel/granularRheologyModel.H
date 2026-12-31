@@ -68,6 +68,7 @@ class granularRheologyModel
     // Private data
 
     const volScalarField& alphas_;
+    const volVectorField& Us_;
     const surfaceScalarField& phis_;
     const dimensionedScalar& rhos_;
     const dimensionedScalar& ds_;

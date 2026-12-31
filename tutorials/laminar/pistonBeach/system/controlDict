@@ -1,0 +1,62 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     sedInterFoam;
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+// 20 s ~ 13 wave periods: enough for the waves to cross the flume, shoal on
+// the submerged beach, reflect on the outlet wall and let the bed evolve.
+endTime         20;
+
+deltaT          0.001;
+
+// adjustable: the time step is shortened so that the solution does not step
+// over a write time, which keeps the output close to 0.5, 1.0, 1.5, ... (with
+// runTime the writes would follow the last time step instead).
+writeControl    adjustable;
+
+writeInterval   0.5;
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+writePrecision  6;
+
+writeCompression uncompressed;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable on;
+
+adjustTimeStep  on;
+
+maxCo           0.5;
+
+maxAlphaCo      0.5;
+
+// First-order time scheme: the incident wave is 7.3 cm high with 5 ms, 8.5 cm
+// with 2.5 ms, for 10 cm in the linear theory.
+maxDeltaT       0.0025;
+
+// ************************************************************************* //
